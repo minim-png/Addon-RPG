@@ -9,7 +9,11 @@
       }
     },
     "components": {
-      "minecraft:icon": "rpg_sword",
+      "minecraft:icon": {
+        "textures": {
+          "default": "rpg_sword"
+        }
+      },
       "minecraft:display_name": {
         "value": "item.rpg:sword.name"
       },

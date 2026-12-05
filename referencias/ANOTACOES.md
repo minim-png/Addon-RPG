@@ -91,18 +91,50 @@ Usuário mandou 3 prints (apagados após análise pra não pesar no repo):
 - [x] Client entity do lobo apontava para `animation.rpg.wolf.*` mas o arquivo define
   `animation.rpg.dire_wolf.*` (e agora `orc.idle` e `slime.hop` registrados).
 
+## v0.4.0 (feedback do print do Orc Colosso + lobo: "10 quadrados só, horrível")
+
+- [x] **Orc Colosso refeito do zero: 56 cubos**, textura 128x128 detalhada:
+  peito 20x20x14 + barriga saliente + pelve + cinto com fivela + saia esfarrapada
+  (pixels transparentes na barra) + peitoral de metal com brasao de gema + 3 espinhos
+  dorsais + caveira 12x12x12 com sobrancelha, nariz, mandibula com dentes, 2 presas,
+  2 chifres (base+ponta), 2 orelhas; bracos com ombreira placa+topo+2 espinhos,
+  braço superior, pulseira, antebraço, punho e 3 dedos; pernas com coxa, canela
+  (faixas de tecido), pe e 2 dedos com garra. Altura ~66px (~4,1 blocos).
+- [x] **Lobo Terrível refeito do zero: 42 cubos**, textura 128x128:
+  torso 14x11x26 + peito + quadril + pescoco + 2 jubas laterais + caveira 10x9x10 +
+  focinho + mandibula + nariz + 2 presas + 2 orelhas + 6 espinhos (4 dorso + 2 ombros)
+  + cauda de 2 segmentos + 4 pernas (superior+inferior+pata+2 garras cada).
+  Altura ~37px (~2,3 blocos), comprimento ~63px.
+- [x] Goblin e Slime INTOCATOS (aprovados pelo usuario). Goblin: animacao de andar
+  mais visivel (freq 55->65, pernas 42->48, bracos 38->44, bob de corpo/cabeca maior).
+- [x] Bug das armas (icones invisiveis + arma invisivel): analise estatica esgotada
+  sem achar desvio (comparado com bedrock-examples oficial e addon real hollow-crown).
+  Acao aplicada: `minecraft:icon` mudado do formato string para o formato OBJETO
+  canonico da doc Microsoft: {"textures": {"default": "rpg_sword"}}.
+  **PLANO SE CONTINUAR INVISIVEL**: pedir print do Content Log GUI
+  (Configuracoes -> Criador -> "Log de Conteudo GUI" ativado + entrar no mundo e
+  abrir o log) - e a unica evidencia que falta para cravar a causa raiz.
+- [x] Validacao automatica: 38 JSONs validos, ZERO sobreposicao de UV nos 2 atlas
+  (achadas e corrigidas: fist/shPlate/skirtB do orc, mane/legUpper do lobo, espinhos
+  de braco do orc dividiam UV com espinho dorsal com TAMANHOS diferentes, rugas do
+  rosto apagavam a metade de cima dos olhos - olhos agora 2x2 com brilho).
+- Colisoes: orc 2.2x4.0, lobo 1.3x2.0.
+
 ## Versões
 - v0.1.0 — pack inicial
 - v0.1.1 — fix raridade/formato dos itens + attachable com binding
 - v0.2.0 — redesign baseado na referência (mobs/arma)
 - v0.3.0 — **fix dependência cíclica** + redesign total dos 4 mobs + ícones + animações
+- v0.4.0 — Orc (56 cubos) e Lobo (42 cubos) refeitos; goblin walk mais visível;
+  ícone dos itens em formato objeto (canônico); validação de UV automática
 
 ## TODO / próximas ideias
 - [ ] Boss **Rei Goblin** (do tamanho do ogro da referência, com clava) — precisa de eventos/component groups
 - [ ] Mobs segurando armas (attachable por mob + equipamento no BP)
 - [ ] Variante de lobo mais clara (segunda textura + componente variant)
 - [ ] Sons próprios
-- [ ] Confirmar em jogo: armas visíveis na mão + ícones + mobs novos (v0.3.0)
+- [ ] Confirmar em jogo: armas visíveis na mão + ícones (v0.4.0; se falhar, Content Log GUI)
+- [ ] Confirmar em jogo: orc/lobo novos (v0.4.0)
 - [ ] Cajado mágico (bola de fogo) via script
 
 ## Bugs corrigidos (histórico)

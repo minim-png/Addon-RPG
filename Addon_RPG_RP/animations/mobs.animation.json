@@ -4,24 +4,24 @@
     "animation.rpg.goblin.walk": {
       "loop": true,
       "bones": {
-        "legR": { "rotation": ["math.sin(q.anim_time * 55) * 42", 0, 0] },
-        "legL": { "rotation": ["math.sin(q.anim_time * 55 + 180) * 42", 0, 0] },
+        "legR": { "rotation": ["math.sin(q.anim_time * 65) * 48", 0, 0] },
+        "legL": { "rotation": ["math.sin(q.anim_time * 65 + 180) * 48", 0, 0] },
         "armR": {
           "rotation": [
-            "math.sin(q.anim_time * 55 + 180) * 38",
+            "math.sin(q.anim_time * 65 + 180) * 44",
             0,
-            "6 + math.sin(q.anim_time * 27) * 4"
+            "8 + math.sin(q.anim_time * 32.5) * 6"
           ]
         },
         "armL": {
           "rotation": [
-            "math.sin(q.anim_time * 55) * 38",
+            "math.sin(q.anim_time * 65) * 44",
             0,
-            "-6 - math.sin(q.anim_time * 27) * 4"
+            "-8 - math.sin(q.anim_time * 32.5) * 6"
           ]
         },
-        "body": { "rotation": ["6 + math.sin(q.anim_time * 55) * 3", 0, 0] },
-        "head": { "rotation": ["-6 + math.sin(q.anim_time * 55) * 2", 0, 0] }
+        "body": { "rotation": ["8 + math.sin(q.anim_time * 65) * 4", 0, 0] },
+        "head": { "rotation": ["-8 + math.sin(q.anim_time * 65 + 90) * 4", 0, 0] }
       }
     },
     "animation.rpg.orc.walk": {

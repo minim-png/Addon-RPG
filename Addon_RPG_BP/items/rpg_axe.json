@@ -9,7 +9,11 @@
       }
     },
     "components": {
-      "minecraft:icon": "rpg_axe",
+      "minecraft:icon": {
+        "textures": {
+          "default": "rpg_axe"
+        }
+      },
       "minecraft:display_name": {
         "value": "item.rpg:axe.name"
       },

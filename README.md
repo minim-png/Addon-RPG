@@ -13,24 +13,26 @@ próprios, texturas pixel art geradas pixel a pixel e armas com **modelagem 3D n
    - **Addon RPG [Recursos]** em *Pacotes de Recursos*
 5. Se algo não carregar, ative **Experimentos** nas configurações do mundo.
 
-## Conteúdo (v0.3.0)
+## Conteúdo (v0.4.0)
 
 ### Mobs (modelos 100% próprios, nada de modelo vanilla)
 
 | Mob | Altura | Vida | Dano | Onde aparece | Drops |
 |---|---|---|---|---|---|
 | **Goblin** | 1,3 blocos | 16 | 3 | Superfície, à noite | Esmeralda, pepita de ferro, 10% Adaga |
-| **Orc Colosso** | **4,2 blocos** | 80 | 12 | Superfície, à noite | Ferro, ouro, ~8% Machado |
+| **Orc Colosso** | **4,1 blocos (56 cubos)** | 80 | 12 | Superfície, à noite | Ferro, ouro, ~8% Machado |
 | **Slime da Floresta** | 0,9 blocos (redondo, pula) | 16 | 3 | Subterrâneo (Y ≤ 40) | Bola de slime |
-| **Lobo Terrível** | 1,9 blocos | 30 | 8 | Superfície, à noite | Ossos, couro |
+| **Lobo Terrível** | 2,3 blocos (42 cubos) | 30 | 8 | Superfície, à noite | Ossos, couro |
 
-- **Orc Colosso**: bruto gigante com ombreiras de metal com espinhos, chifres, presas,
-  cinto de ouro, saia vermelha, olhos vermelhos brilhantes e punhos que quase arrastam no chão.
+- **Orc Colosso**: bruto gigante totalmente remodelado (56 cubos, textura 128x128) com
+  peitoral de metal com brasão de gema, ombreiras com espinhos, chifres, presas, cinto de
+  ouro, saia esfarrapada, dedos e garras separados, olhos vermelhos brilhantes.
 - **Goblin**: esguio e corcunda, com orelhas enormes, nariz pontudo, olhos amarelos
   brilhantes e sorriso serrilhado.
 - **Slime da Floresta**: bolinha de gelatina redonda que pula e amassa/estica ao andar.
-- **Lobo Terrível**: fera maior que o lobo comum, com espinhos nas costas e ombros,
-  presas brancas e olhos vermelhos.
+- **Lobo Terrível**: fera totalmente remodelada (42 cubos, textura 128x128), corpo
+  comprido com crina, juba no peito, 6 espinhos com ponta vermelha, mandíbula com presas,
+  garras separadas e cauda de dois segmentos.
 
 Todos geram naturalmente no Overworld (e têm ovo de spawn no criativo).
 

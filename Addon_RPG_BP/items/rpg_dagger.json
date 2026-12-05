@@ -9,7 +9,11 @@
       }
     },
     "components": {
-      "minecraft:icon": "rpg_dagger",
+      "minecraft:icon": {
+        "textures": {
+          "default": "rpg_dagger"
+        }
+      },
       "minecraft:display_name": {
         "value": "item.rpg:dagger.name"
       },
