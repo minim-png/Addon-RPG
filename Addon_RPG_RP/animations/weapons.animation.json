@@ -1,0 +1,29 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.rpg.sword.first_person": {
+      "loop": true,
+      "bones": { "rpg_sword": { "rotation": [-90, 0, 0] } }
+    },
+    "animation.rpg.sword.third_person": {
+      "loop": true,
+      "bones": { "rpg_sword": { "rotation": [-45, 0, 0] } }
+    },
+    "animation.rpg.axe.first_person": {
+      "loop": true,
+      "bones": { "rpg_axe": { "rotation": [-90, 0, 0] } }
+    },
+    "animation.rpg.axe.third_person": {
+      "loop": true,
+      "bones": { "rpg_axe": { "rotation": [-45, 0, 0] } }
+    },
+    "animation.rpg.dagger.first_person": {
+      "loop": true,
+      "bones": { "rpg_dagger": { "rotation": [-90, 0, 0] } }
+    },
+    "animation.rpg.dagger.third_person": {
+      "loop": true,
+      "bones": { "rpg_dagger": { "rotation": [-45, 0, 0] } }
+    }
+  }
+}

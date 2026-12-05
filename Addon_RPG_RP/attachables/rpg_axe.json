@@ -1,0 +1,29 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "rpg:axe",
+      "materials": {
+        "default": "entity_alphatest",
+        "enchanted": "entity_alphatest_glint"
+      },
+      "textures": {
+        "default": "textures/models/items/rpg_axe",
+        "enchanted": "textures/misc/enchanted_item_glint"
+      },
+      "geometry": { "default": "geometry.rpg.axe" },
+      "animations": {
+        "first_person": "animation.rpg.axe.first_person",
+        "third_person": "animation.rpg.axe.third_person"
+      },
+      "scripts": {
+        "pre_animation": ["v.first_person = c.is_first_person;"],
+        "animate": {
+          "first_person": "v.first_person",
+          "third_person": "!v.first_person"
+        }
+      },
+      "render_controllers": ["controller.render.item_default"]
+    }
+  }
+}

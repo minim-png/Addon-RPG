@@ -1,0 +1,20 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Addon RPG [Recursos]",
+    "description": "RPG medieval classico: modelos, texturas pixel art e armas 3D.",
+    "uuid": "c8f2cd70-c2cb-479c-bc37-e9f55b53e83d",
+    "version": [0, 1, 0],
+    "min_engine_version": [1, 21, 0]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "7fe736ae-2139-45c4-9bb3-3ccc9c1f4e34",
+      "version": [0, 1, 0]
+    }
+  ],
+  "dependencies": [
+    { "uuid": "8a29c25b-4525-4fdc-a067-1dc1b88406d0", "version": [0, 1, 0] }
+  ]
+}

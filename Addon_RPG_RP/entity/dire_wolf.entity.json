@@ -1,0 +1,25 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "rpg:dire_wolf",
+      "materials": { "default": "entity_alphatest" },
+      "textures": { "default": "textures/entity/dire_wolf" },
+      "geometry": { "default": "geometry.rpg.dire_wolf" },
+      "animations": {
+        "walk": "animation.rpg.wolf.walk",
+        "idle": "animation.rpg.wolf.idle",
+        "look_at_target": "animation.common.look_at_target"
+      },
+      "scripts": {
+        "animate": [
+          "look_at_target",
+          "idle",
+          { "walk": "query.ground_speed > 0.1" }
+        ]
+      },
+      "render_controllers": ["controller.render.default"],
+      "spawn_egg": { "base_color": "#5a5f66", "overlay_color": "#d43a2f" }
+    }
+  }
+}

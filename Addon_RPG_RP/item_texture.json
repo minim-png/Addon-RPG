@@ -1,0 +1,9 @@
+{
+  "resource_pack_name": "addon.rpg",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "rpg_sword": { "textures": "textures/items/rpg_sword" },
+    "rpg_axe": { "textures": "textures/items/rpg_axe" },
+    "rpg_dagger": { "textures": "textures/items/rpg_dagger" }
+  }
+}

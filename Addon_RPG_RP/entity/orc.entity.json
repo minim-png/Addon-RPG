@@ -1,0 +1,23 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "rpg:orc",
+      "materials": { "default": "entity_alphatest" },
+      "textures": { "default": "textures/entity/orc" },
+      "geometry": { "default": "geometry.rpg.orc" },
+      "animations": {
+        "walk": "animation.rpg.orc.walk",
+        "look_at_target": "animation.common.look_at_target"
+      },
+      "scripts": {
+        "animate": [
+          "look_at_target",
+          { "walk": "query.ground_speed > 0.1" }
+        ]
+      },
+      "render_controllers": ["controller.render.default"],
+      "spawn_egg": { "base_color": "#4e7a34", "overlay_color": "#6b4a2b" }
+    }
+  }
+}
