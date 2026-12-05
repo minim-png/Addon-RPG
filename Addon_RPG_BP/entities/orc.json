@@ -7,10 +7,23 @@
       "is_summonable": true
     },
     "components": {
-      "minecraft:type_family": { "family": ["orc", "monster", "mob"] },
-      "minecraft:health": { "value": 40, "max": 40 },
-      "minecraft:attack": { "damage": 7 },
-      "minecraft:movement": { "value": 0.25 },
+      "minecraft:type_family": {
+        "family": [
+          "orc",
+          "monster",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 40,
+        "max": 40
+      },
+      "minecraft:attack": {
+        "damage": 7
+      },
+      "minecraft:movement": {
+        "value": 0.25
+      },
       "minecraft:navigation.walk": {
         "can_walk": true,
         "avoid_water": true,
@@ -18,32 +31,53 @@
       },
       "minecraft:movement.basic": {},
       "minecraft:jump.static": {},
-      "minecraft:collision_box": { "width": 0.9, "height": 1.7 },
-      "minecraft:scale": { "value": 1.0 },
-      "minecraft:knockback_resistance": { "value": 0.6 },
+      "minecraft:collision_box": {
+        "width": 0.9,
+        "height": 1.8
+      },
+      "minecraft:scale": {
+        "value": 1.05
+      },
+      "minecraft:knockback_resistance": {
+        "value": 0.6
+      },
       "minecraft:physics": {},
       "minecraft:pushable": {
         "is_pushable": true,
         "is_pushable_by_piston": true
       },
       "minecraft:nameable": {},
-      "minecraft:breathable": { "total_supply": 15, "suffocate_time": 0 },
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0
+      },
       "minecraft:hurt_on_condition": {
         "damage_conditions": [
           {
-            "filters": { "test": "in_lava", "subject": "self" },
+            "filters": {
+              "test": "in_lava",
+              "subject": "self"
+            },
             "cause": "lava",
             "damage_per_tick": 4
           }
         ]
       },
-      "minecraft:despawn": { "despawn_from_distance": {} },
-      "minecraft:loot": { "table": "loot_tables/entities/orc.json" },
+      "minecraft:despawn": {
+        "despawn_from_distance": {}
+      },
+      "minecraft:loot": {
+        "table": "loot_tables/entities/orc.json"
+      },
       "minecraft:experience_reward": {
         "on_death": "query.last_hit_by_player ? 12 + math.random(0, 5) : 0"
       },
-      "minecraft:follow_range": { "value": 32 },
-      "minecraft:behavior.hurt_by_target": { "priority": 1 },
+      "minecraft:follow_range": {
+        "value": 32
+      },
+      "minecraft:behavior.hurt_by_target": {
+        "priority": 1
+      },
       "minecraft:behavior.nearest_attackable_target": {
         "priority": 2,
         "must_see": true,
@@ -51,7 +85,11 @@
         "within_radius": 20,
         "entity_types": [
           {
-            "filters": { "test": "is_family", "subject": "other", "value": "player" },
+            "filters": {
+              "test": "is_family",
+              "subject": "other",
+              "value": "player"
+            },
             "max_dist": 24
           }
         ]
@@ -71,7 +109,9 @@
         "look_distance": 8,
         "probability": 0.02
       },
-      "minecraft:behavior.random_look_around": { "priority": 8 }
+      "minecraft:behavior.random_look_around": {
+        "priority": 8
+      }
     }
   }
 }
