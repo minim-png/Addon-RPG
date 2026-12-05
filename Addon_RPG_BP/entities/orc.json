@@ -33,7 +33,7 @@
       "minecraft:jump.static": {},
       "minecraft:collision_box": {
         "width": 2.2,
-        "height": 4.0
+        "height": 4.2
       },
       "minecraft:scale": {
         "value": 1.0

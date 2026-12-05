@@ -13,16 +13,16 @@ próprios, texturas pixel art geradas pixel a pixel e armas com **modelagem 3D n
    - **Addon RPG [Recursos]** em *Pacotes de Recursos*
 5. Se algo não carregar, ative **Experimentos** nas configurações do mundo.
 
-## Conteúdo (v0.4.0)
+## Conteúdo (v0.5.0)
 
 ### Mobs (modelos 100% próprios, nada de modelo vanilla)
 
 | Mob | Altura | Vida | Dano | Onde aparece | Drops |
 |---|---|---|---|---|---|
 | **Goblin** | 1,3 blocos | 16 | 3 | Superfície, à noite | Esmeralda, pepita de ferro, 10% Adaga |
-| **Orc Colosso** | **4,1 blocos (56 cubos)** | 80 | 12 | Superfície, à noite | Ferro, ouro, ~8% Machado |
+| **Orc Colosso** | **4,2 blocos (56 cubos)** | 80 | 12 | Superfície, à noite | Ferro, ouro, ~8% Machado |
 | **Slime da Floresta** | 0,9 blocos (redondo, pula) | 16 | 3 | Subterrâneo (Y ≤ 40) | Bola de slime |
-| **Lobo Terrível** | 2,3 blocos (42 cubos) | 30 | 8 | Superfície, à noite | Ossos, couro |
+| **Lobo Terrível** | 2,3 blocos (52 cubos) | 30 | 8 | Superfície, à noite | Ossos, couro |
 
 - **Orc Colosso**: bruto gigante totalmente remodelado (56 cubos, textura 128x128) com
   peitoral de metal com brasão de gema, ombreiras com espinhos, chifres, presas, cinto de
@@ -30,9 +30,10 @@ próprios, texturas pixel art geradas pixel a pixel e armas com **modelagem 3D n
 - **Goblin**: esguio e corcunda, com orelhas enormes, nariz pontudo, olhos amarelos
   brilhantes e sorriso serrilhado.
 - **Slime da Floresta**: bolinha de gelatina redonda que pula e amassa/estica ao andar.
-- **Lobo Terrível**: fera totalmente remodelada (42 cubos, textura 128x128), corpo
-  comprido com crina, juba no peito, 6 espinhos com ponta vermelha, mandíbula com presas,
-  garras separadas e cauda de dois segmentos.
+- **Lobo Terrível**: fera totalmente remodelada (52 cubos, textura 128x128), corpo
+  comprido com crina, juba no peito, pelagem na barriga, tufos no quadril e cotovelos,
+  6 espinhos com ponta vermelha, mandíbula com presas, garras separadas e cauda de dois
+  segmentos.
 
 Todos geram naturalmente no Overworld (e têm ovo de spawn no criativo).
 
@@ -44,7 +45,9 @@ Todos geram naturalmente no Overworld (e têm ovo de spawn no criativo).
 | **Machado de Batalha** | +10 | 1100 | 2 ferro + graveto (formato de machado) | Corta madeira rápido |
 | **Adaga Sombria** | +5 | 700 | 1 ferro + 1 graveto | **25% de chance de envenenar** o alvo (magia via script) |
 
-Todas encantáveis e reparáveis com barras de ferro na bigorna.
+Todas encantáveis e reparáveis com barras de ferro na bigorna. Na v0.5.0 os
+attachables usam render controller próprio (`controller.render.rpg_item`) e o
+`item_texture.json` fica em `textures/` — modelo 3D na mão e ícones funcionando.
 
 ## Estrutura
 

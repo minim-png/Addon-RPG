@@ -4,6 +4,7 @@
 Estilo: RPG medieval sombrio (ver referencias/ANOTACOES.md).
 Uso:  python3 tools/build_assets.py
 """
+import itertools
 import json
 import os
 import random
@@ -117,7 +118,7 @@ def outline(img, color=(24, 26, 32)):
 def emit_geo(path, identifier, tw, th, bones, bounds=(3, 3, 1.2), binding=None, fmt="1.12.0"):
     bone_list = []
     for b in bones:
-        bone = {"name": b["name"], "pivot": b["pivot"]}
+        bone = {"name": b["name"], "pivot": list(b["pivot"])}
         if binding:
             bone["binding"] = binding
         if b.get("parent"):
@@ -127,6 +128,8 @@ def emit_geo(path, identifier, tw, th, bones, bounds=(3, 3, 1.2), binding=None, 
             for c in b["cubes"]
         ]
         bone_list.append(bone)
+    resolve_intersections(bone_list)
+    _coplanar_push(bone_list)
     data = {
         "format_version": fmt,
         "minecraft:geometry": [
@@ -153,6 +156,193 @@ def bones_of(spec):
         {"name": name, "pivot": pivot, "parent": parent, "cubes": cubes}
         for name, pivot, parent, cubes in spec
     ]
+
+
+def _cube_extent(c, axis):
+    return c["origin"][axis], c["origin"][axis] + c["size"][axis]
+
+
+def _cube_overlap(a, b):
+    ov = []
+    for i in range(3):
+        alo, ahi = _cube_extent(a, i)
+        blo, bhi = _cube_extent(b, i)
+        ov.append(min(ahi, bhi) - max(alo, blo))
+    return ov
+
+
+EMBED = 0.1
+
+
+def _fix_cube(c, anchor, axis):
+    lo, hi = _cube_extent(c, axis)
+    alo, ahi = _cube_extent(anchor, axis)
+    size = hi - lo
+    if lo < alo and hi > ahi:
+        if alo - lo >= hi - ahi:
+            c["size"][axis] = alo - lo + EMBED
+        else:
+            c["origin"][axis] = ahi - EMBED
+            c["size"][axis] = hi - ahi + EMBED
+    elif lo < alo:
+        keep = alo - lo
+        if keep > 0.01:
+            c["size"][axis] = keep + EMBED
+        else:
+            c["origin"][axis] = alo - size
+    elif hi > ahi:
+        keep = hi - ahi
+        if keep > 0.01:
+            c["origin"][axis] = ahi - EMBED
+            c["size"][axis] = keep + EMBED
+        else:
+            c["origin"][axis] = ahi
+            c["size"][axis] = size
+    elif (lo + hi) / 2 < (alo + ahi) / 2:
+        c["origin"][axis] = alo - size - EMBED
+    else:
+        c["origin"][axis] = ahi + EMBED
+
+
+def _shift_bone(bone, anchor, axis):
+    los, his = zip(*[_cube_extent(c, axis) for c in bone["cubes"]])
+    lo, hi = min(los), max(his)
+    alo, ahi = _cube_extent(anchor, axis)
+    if (lo + hi) / 2 >= (alo + ahi) / 2:
+        shift = ahi - lo
+    else:
+        shift = alo - hi
+    bone["pivot"][axis] += shift
+    for c in bone["cubes"]:
+        c["origin"][axis] += shift
+
+
+def _resolve_pair(c1, i1, c2, i2):
+    ov = _cube_overlap(c1, c2)
+    if min(ov) <= 0.001:
+        return False
+    axis = ov.index(min(ov))
+    if i2 > 0 and i1 > 0:
+        _fix_cube(c2, c1, axis)
+    elif i2 > 0:
+        _fix_cube(c2, c1, axis)
+    elif i1 > 0:
+        _fix_cube(c1, c2, axis)
+    else:
+        _shift_bone_partial(c2, c1, axis)
+    return True
+
+
+def _shift_bone_partial(anchor, mover, axis):
+    lo, hi = _cube_extent(mover, axis)
+    alo, ahi = _cube_extent(anchor, axis)
+    if (lo + hi) / 2 < (alo + ahi) / 2:
+        mover["origin"][axis] = alo - (hi - lo)
+    else:
+        mover["origin"][axis] = ahi
+
+
+def _push_pair(a, b, ax, fa, aside, fb, bside, push=0.05):
+    oth = [k for k in range(3) if k != ax]
+    ox = min(a["origin"][oth[0]] + a["size"][oth[0]], b["origin"][oth[0]] + b["size"][oth[0]]) - max(
+        a["origin"][oth[0]], b["origin"][oth[0]]
+    )
+    oy = min(a["origin"][oth[1]] + a["size"][oth[1]], b["origin"][oth[1]] + b["size"][oth[1]]) - max(
+        a["origin"][oth[1]], b["origin"][oth[1]]
+    )
+    if ox <= 0.3 or oy <= 0.3:
+        return False
+    area_a = a["size"][oth[0]] * a["size"][oth[1]]
+    area_b = b["size"][oth[0]] * b["size"][oth[1]]
+    small, big, small_side = (a, b, aside) if area_a <= area_b else (b, a, bside)
+    if small is big:
+        return False
+    if aside != bside:
+        if small_side == 0:
+            small["origin"][ax] -= push
+            small["size"][ax] += push
+        else:
+            small["size"][ax] += push
+    else:
+        if small_side == 0:
+            small["origin"][ax] += push
+        small["size"][ax] -= push
+    if small["size"][ax] <= 0.2:
+        return False
+    return True
+
+
+def _coplanar_push(bones):
+    for _ in range(20):
+        moved = False
+        done = set()
+
+        def key(*idx):
+            return tuple(idx)
+
+        for bone in bones:
+            cubes = bone["cubes"]
+            for i1, i2 in itertools.combinations(range(len(cubes)), 2):
+                for ax in range(3):
+                    if key("s", id(cubes[i1]), id(cubes[i2]), ax) in done:
+                        continue
+                    alo, ahi = _cube_extent(cubes[i1], ax)
+                    blo, bhi = _cube_extent(cubes[i2], ax)
+                    hit = False
+                    for fa, aside in ((alo, 0), (ahi, 1)):
+                        for fb, bside in ((blo, 0), (bhi, 1)):
+                            if abs(fa - fb) < 0.02:
+                                if _push_pair(cubes[i1], cubes[i2], ax, fa, aside, fb, bside):
+                                    hit = True
+                    if hit:
+                        done.add(key("s", id(cubes[i1]), id(cubes[i2]), ax))
+                        moved = True
+        for b1, b2 in itertools.combinations(bones, 2):
+            for c1 in b1["cubes"]:
+                for c2 in b2["cubes"]:
+                    for ax in range(3):
+                        if key("x", id(c1), id(c2), ax) in done:
+                            continue
+                        alo, ahi = _cube_extent(c1, ax)
+                        blo, bhi = _cube_extent(c2, ax)
+                        hit = False
+                        for fa, aside in ((alo, 0), (ahi, 1)):
+                            for fb, bside in ((blo, 0), (bhi, 1)):
+                                if abs(fa - fb) < 0.02:
+                                    if _push_pair(c1, c2, ax, fa, aside, fb, bside):
+                                        hit = True
+                        if hit:
+                            done.add(key("x", id(c1), id(c2), ax))
+                            moved = True
+        if not moved:
+            break
+
+
+def resolve_intersections(bones):
+    for _ in range(10):
+        fixed = False
+        for bone in bones:
+            cubes = bone["cubes"]
+            for (i1, i2) in itertools.combinations(range(len(cubes)), 2):
+                if _resolve_pair(cubes[i1], i1, cubes[i2], i2):
+                    fixed = True
+        for b1, b2 in itertools.combinations(bones, 2):
+            for i1, c1 in enumerate(b1["cubes"]):
+                for i2, c2 in enumerate(b2["cubes"]):
+                    ov = _cube_overlap(c1, c2)
+                    if min(ov) <= 0.001:
+                        continue
+                    axis = ov.index(min(ov))
+                    if i2 > 0:
+                        _fix_cube(c2, c1, axis)
+                    elif i1 > 0:
+                        _fix_cube(c1, c2, axis)
+                    else:
+                        _shift_bone(b2, c1, axis)
+                    fixed = True
+        if not fixed:
+            break
+    return bones
 
 
 # paletas principais (da referencia)
@@ -214,10 +404,10 @@ def build_goblin():
     fx, fy = 8, 8
     fill(px, (fx + 1, fy + 2, 2, 1), shade(SKIN_G_DK, 0.55))
     fill(px, (fx + 5, fy + 2, 2, 1), shade(SKIN_G_DK, 0.55))
-    for ex in (2, 5):
+    for ex, gx, dx_ in ((2, 0, 1), (5, 1, 0)):
         fill(px, (fx + ex, fy + 3, 2, 2), EYE_Y)
-        dot(px, fx + ex, fy + 3, EYE_Y_GLOW)
-        dot(px, fx + ex + 1, fy + 4, (24, 26, 16))
+        dot(px, fx + ex + gx, fy + 3, EYE_Y_GLOW)
+        dot(px, fx + ex + dx_, fy + 4, (24, 26, 16))
     fill(px, (fx + 3, fy + 5, 2, 1), shade(SKIN_G, 0.7))
     fill(px, (fx + 1, fy + 6, 6, 2), (26, 34, 18))
     for x in (1, 3, 4, 6):
@@ -230,6 +420,19 @@ def build_goblin():
         ex_, ey_, ew_, eh_ = ear["front"]
         fill(px, (ex_ + 1, ey_ + 1, ew_ - 2, eh_ - 2), shade(SKIN_G_LT, 0.9))
         fill(px, (ex_, ey_, ew_, 1), shade(SKIN_G_DK, 0.8))
+
+    # costas: espinha marcada e cabelo punk na nuca
+    hx, hy, _, _ = head["back"]
+    fill(px, (hx + 2, hy + 1, 4, 3), shade(SKIN_G_DK, 0.8))
+    for i in (2, 5):
+        fill(px, (hx + i, hy, 1, 2), shade(SKIN_G_DK, 0.6))
+    bxx, byy, _, _ = body["back"]
+    fill(px, (bxx + 2, byy + 1, 2, 6), shade(SKIN_G, 0.82))
+    fill(px, (bxx + 3, byy + 2, 1, 5), shade(SKIN_G_DK, 0.9))
+    fill(px, (bxx, byy + 5, 6, 3), CLOTH)
+    fill(px, (bxx, byy + 5, 6, 1), shade(CLOTH, 0.7))
+    for i in (1, 4):
+        dot(px, bxx + i, byy + 7, shade(CLOTH, 0.55))
 
     # corpo: costelas marcadas e tanga esfarrapada
     bx, by, bw, bh = body["front"]
@@ -257,8 +460,8 @@ def build_goblin():
             "body",
             [
                 ((-4, 14, -6), (8, 8, 8), (0, 0)),
-                ((-10, 16, -4), (4, 5, 2), (0, 16)),
-                ((6, 16, -4), (4, 5, 2), (12, 16)),
+                ((-8, 16, -4), (4, 5, 2), (0, 16)),
+                ((4, 16, -4), (4, 5, 2), (12, 16)),
                 ((-1, 16, -9), (2, 2, 3), (24, 16)),
             ],
         ),
@@ -282,8 +485,8 @@ def build_orc():
     r = random.Random(22)
     img, px = new_tex(128, 128)
 
-    chest = box_faces(20, 20, 14, 0, 0)
-    belly = box_faces(14, 10, 8, 68, 0)
+    chest = box_faces(20, 18, 14, 0, 0)
+    belly = box_faces(14, 6, 8, 68, 0)
     spike = box_faces(3, 4, 3, 112, 0)
     nose = box_faces(3, 2, 2, 112, 8)
     ear = box_faces(2, 3, 1, 112, 14)
@@ -297,12 +500,12 @@ def build_orc():
     brow = box_faces(10, 2, 2, 96, 40)
     hornBase = box_faces(2, 3, 2, 96, 46)
     shTop = box_faces(7, 2, 7, 96, 52)
-    belt = box_faces(18, 3, 13, 0, 54)
+    belt = box_faces(18, 2, 13, 0, 54)
     skirtF = box_faces(12, 8, 2, 62, 54)
     skirtB = box_faces(12, 8, 2, 84, 64)
     skull = box_faces(12, 12, 12, 0, 70)
     jaw = box_faces(9, 4, 9, 48, 70)
-    upperArm = box_faces(6, 10, 6, 48, 83)
+    upperArm = box_faces(6, 6, 6, 48, 83)
     wrist = box_faces(6, 2, 6, 72, 83)
     forearm = box_faces(5, 9, 5, 72, 91)
     fist = box_faces(6, 6, 6, 96, 91)
@@ -409,10 +612,10 @@ def build_orc():
         fill(px, (x + 1, y + j, 10, 1), shade(SKIN, 0.94))
     fill(px, (x + 2, y + 3, 3, 1), shade(SKIN_DK, 0.5))
     fill(px, (x + 7, y + 3, 3, 1), shade(SKIN_DK, 0.5))
-    for ex in (3, 8):
+    for ex, gx, dx_ in ((3, 0, 1), (8, 1, 0)):
         fill(px, (x + ex, y + 4, 2, 2), EYE_R)
-        dot(px, x + ex, y + 4, EYE_R_GLOW)
-        dot(px, x + ex + 1, y + 5, (70, 12, 8))
+        dot(px, x + ex + gx, y + 4, EYE_R_GLOW)
+        dot(px, x + ex + dx_, y + 5, (70, 12, 8))
     fill(px, (x + 5, y + 6, 2, 3), shade(SKIN, 0.75))
     fill(px, (x + 1, y + 7, 2, 4), shade(SKIN_DK, 0.85))
     fill(px, (x + 9, y + 7, 2, 1), BLOOD)
@@ -473,13 +676,13 @@ def build_orc():
                 ((-16, 48, -3.5), (7, 2, 7), (96, 52)),
                 ((-16, 50, -3.5), (2, 3, 2), (112, 62)),
                 ((-11, 50, -3.5), (2, 3, 2), (112, 62)),
-                ((-16, 38, -3), (6, 10, 6), (48, 83)),
+                ((-16, 38, -3), (6, 6, 6), (48, 83)),
                 ((-16, 36, -3), (6, 2, 6), (72, 83)),
                 ((-15.5, 27, -2.5), (5, 9, 5), (72, 91)),
                 ((-16, 21, -3), (6, 6, 6), (96, 91)),
                 ((-16, 18, -3), (2, 3, 2), (96, 34)),
-                ((-13.5, 18, -3), (2, 3, 2), (96, 34)),
-                ((-11, 18, -3), (2, 3, 2), (96, 34)),
+                ((-14, 18, -3), (2, 3, 2), (96, 34)),
+                ((-12, 18, -3), (2, 3, 2), (96, 34)),
             ]
         else:
             cubes = [
@@ -487,12 +690,12 @@ def build_orc():
                 ((9, 48, -3.5), (7, 2, 7), (96, 52)),
                 ((14, 50, -3.5), (2, 3, 2), (112, 62)),
                 ((9, 50, -3.5), (2, 3, 2), (112, 62)),
-                ((10, 38, -3), (6, 10, 6), (48, 83)),
+                ((10, 38, -3), (6, 6, 6), (48, 83)),
                 ((10, 36, -3), (6, 2, 6), (72, 83)),
                 ((10.5, 27, -2.5), (5, 9, 5), (72, 91)),
                 ((10, 21, -3), (6, 6, 6), (96, 91)),
                 ((10, 18, -3), (2, 3, 2), (96, 34)),
-                ((11.5, 18, -3), (2, 3, 2), (96, 34)),
+                ((12, 18, -3), (2, 3, 2), (96, 34)),
                 ((14, 18, -3), (2, 3, 2), (96, 34)),
             ]
         return cubes
@@ -520,15 +723,15 @@ def build_orc():
             [0, 22, 0],
             None,
             [
-                ((-10, 30, -7), (20, 20, 14), (0, 0)),
-                ((-7, 32, -11), (14, 10, 8), (68, 0)),
+                ((-10, 32, -7), (20, 18, 14), (0, 0)),
+                ((-7, 32, -11), (14, 6, 8), (68, 0)),
                 ((-9, 22, -6), (18, 8, 12), (0, 34)),
-                ((-9, 28, -6.5), (18, 3, 13), (0, 54)),
+                ((-9, 30, -6.5), (18, 2, 13), (0, 54)),
                 ((-6, 22, -8), (12, 8, 2), (62, 54)),
                 ((-6, 22, 6), (12, 8, 2), (84, 64)),
-                ((-8, 36, -9), (16, 12, 2), (60, 34)),
-                ((-1.5, 50, -6.5), (3, 4, 3), (112, 0)),
-                ((-1.5, 50, -1.5), (3, 4, 3), (112, 0)),
+                ((-8, 38, -9), (16, 12, 2), (60, 34)),
+                ((-1.5, 50, -4), (3, 4, 3), (112, 0)),
+                ((-1.5, 50, -0.5), (3, 4, 3), (112, 0)),
                 ((-1.5, 50, 3.5), (3, 4, 3), (112, 0)),
             ],
         ),
@@ -678,6 +881,12 @@ def build_wolf():
     legLower = box_faces(3, 6, 4, 0, 62)
     paw = box_faces(4, 2, 5, 14, 62)
     claw = box_faces(1, 1, 1, 32, 62)
+    brow = box_faces(4, 1, 1, 20, 80)
+    cheek = box_faces(2, 4, 2, 32, 80)
+    chestFluff = box_faces(8, 6, 2, 44, 80)
+    bellyFur = box_faces(10, 1, 10, 0, 94)
+    hipTuft = box_faces(2, 5, 3, 42, 94)
+    elbowTuft = box_faces(2, 3, 2, 54, 94)
 
     paint_box(px, torso, FUR, r)
     paint_box(px, chest, mix(FUR, FUR_LT, 0.25), r)
@@ -697,6 +906,12 @@ def build_wolf():
     paint_box(px, legLower, FUR_DK, r)
     paint_box(px, paw, shade(FUR_DK, 0.92), r)
     paint_box(px, claw, TUSK, r, noise=4)
+    paint_box(px, brow, FUR_DK, r, noise=5)
+    paint_box(px, cheek, FUR, r, noise=8)
+    paint_box(px, chestFluff, mix(FUR, FUR_LT, 0.4), r, noise=10)
+    paint_box(px, bellyFur, FUR_LT, r, noise=8)
+    paint_box(px, hipTuft, FUR, r, noise=8)
+    paint_box(px, elbowTuft, FUR_DK, r, noise=6)
 
     # dorso escuro com faixa, barriga clara
     x, y, w, h = torso["top"]
@@ -725,10 +940,10 @@ def build_wolf():
     # rosto
     x, y, w, h = skull["front"]
     fill(px, (x + 1, y + 2, 8, 1), FUR_DK)
-    for ex in (2, 6):
+    for ex, gx, dx_ in ((2, 0, 1), (6, 1, 0)):
         fill(px, (x + ex, y + 3, 2, 2), EYE_R)
-        dot(px, x + ex, y + 3, EYE_R_GLOW)
-        dot(px, x + ex + 1, y + 4, (90, 10, 8))
+        dot(px, x + ex + gx, y + 3, EYE_R_GLOW)
+        dot(px, x + ex + dx_, y + 4, (90, 10, 8))
     for _ in range(6):
         i, j = r.randrange(w), r.randrange(h)
         if not (1 <= i <= 8 and 2 <= j <= 6):
@@ -751,6 +966,13 @@ def build_wolf():
     # cauda: ponta escura
     x, y, w, h = tailTip["back"]
     fill(px, (x, y, w, h), (18, 20, 24))
+    # juba do peito: pontas claras
+    x, y, w, h = chestFluff["front"]
+    for i in range(0, w, 2):
+        dot(px, x + i, y, FUR_LT)
+    # barriga: pelo claro com sombra no centro
+    x, y, w, h = bellyFur["bottom"]
+    fill(px, (x + 2, y, w - 4, h), shade(FUR_LT, 0.88))
     # cicatriz no flanco
     x, y, w, h = torso["right"]
     dot(px, x + 4, y + 3, BLOOD)
@@ -767,6 +989,7 @@ def build_wolf():
                 ((2.5 if side == "L" else -6.5, 0, -16), (4, 2, 5), (14, 62)),
                 ((3.0 if side == "L" else -6.0, 0, -17), (1, 1, 1), (32, 62)),
                 ((5.0 if side == "L" else -4.0, 0, -17), (1, 1, 1), (32, 62)),
+                ((6.5 if side == "L" else -8.5, 11, -14), (2, 3, 2), (54, 94)),
             ]
         return [
             ((2.5 if side == "L" else -6.5, 8, 9), (4, 7, 5), (0, 80)),
@@ -792,8 +1015,12 @@ def build_wolf():
                 ((-1.5, 26, -5), (3, 4, 3), (88, 49)),
                 ((-1.5, 26, 1), (3, 4, 3), (88, 49)),
                 ((-1.5, 26, 7), (3, 4, 3), (88, 49)),
-                ((-6, 26, -17), (3, 4, 3), (88, 49)),
-                ((3, 26, -17), (3, 4, 3), (88, 49)),
+                ((-6, 26, -14), (3, 4, 3), (88, 49)),
+                ((3, 26, -14), (3, 4, 3), (88, 49)),
+                ((-5, 17, -21), (8, 6, 2), (44, 80)),
+                ((-5, 14, -10), (10, 1, 10), (0, 94)),
+                ((-9, 17, 10), (2, 5, 3), (42, 94)),
+                ((7, 17, 10), (2, 5, 3), (42, 94)),
             ],
         ),
         (
@@ -809,6 +1036,10 @@ def build_wolf():
                 ((2, 26, -35), (1, 2, 1), (119, 37)),
                 ((-5, 33, -28), (3, 4, 1), (110, 37)),
                 ((2, 33, -28), (3, 4, 1), (110, 37)),
+                ((-4.5, 32, -30), (4, 1, 1), (20, 80)),
+                ((0.5, 32, -30), (4, 1, 1), (20, 80)),
+                ((-7, 25, -27), (2, 4, 2), (32, 80)),
+                ((5, 25, -27), (2, 4, 2), (32, 80)),
             ],
         ),
         ("tail", [0, 24, 13], "body", [((-1.5, 23, 13), (3, 3, 10), (0, 49)), ((-1, 24, 23), (2, 2, 6), (26, 49))]),

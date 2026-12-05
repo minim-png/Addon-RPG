@@ -11,18 +11,26 @@
         "default": "textures/models/items/rpg_dagger",
         "enchanted": "textures/misc/enchanted_item_glint"
       },
-      "geometry": { "default": "geometry.rpg.dagger" },
+      "geometry": {
+        "default": "geometry.rpg.dagger"
+      },
       "animations": {
         "hold_first_person": "animation.rpg.dagger.hold_first_person",
         "hold_third_person": "animation.rpg.dagger.hold_third_person"
       },
       "scripts": {
         "animate": [
-          { "hold_first_person": "context.is_first_person == 1.0" },
-          { "hold_third_person": "context.is_first_person == 0.0" }
+          {
+            "hold_first_person": "context.is_first_person == 1.0"
+          },
+          {
+            "hold_third_person": "context.is_first_person == 0.0"
+          }
         ]
       },
-      "render_controllers": ["controller.render.item_default"]
+      "render_controllers": [
+        "controller.render.rpg_item"
+      ]
     }
   }
 }

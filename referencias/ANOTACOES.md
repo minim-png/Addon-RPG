@@ -120,6 +120,61 @@ Usuário mandou 3 prints (apagados após análise pra não pesar no repo):
   rosto apagavam a metade de cima dos olhos - olhos agora 2x2 com brilho).
 - Colisoes: orc 2.2x4.0, lobo 1.3x2.0.
 
+## v0.5.0 (feedback dos 5 prints: animação lenta/travada, pixels piscando, olhos bugados, ARMAS AINDA invisíveis)
+
+### 🎉 CAUSAS RAIZ DAS ARMAS FINALMENTE DESCOBERTAS (2 bugs independentes)
+1. **Ícones invisíveis**: `item_texture.json` estava na RAIZ do RP (`Addon_RPG_RP/item_texture.json`)
+   em vez de `Addon_RPG_RP/textures/item_texture.json`. O jogo só lê ele de dentro de `textures/`.
+   → Movido com `git mv`. É o mesmo mecanismo dos ovos dos mobs (que funcionavam).
+2. **Armas invisíveis na mão**: os 3 attachables usavam o render controller
+   `controller.render.item_default`, que **NÃO EXISTE** (nem no vanilla nem no nosso RP).
+   Sem render controller válido, o attachable não renderiza nada.
+   → Criado `Addon_RPG_RP/render_controllers/rpg_item.render_controllers.json` com
+   `controller.render.rpg_item` (Geometry.default / Texture.default / Material.default) —
+   mesmo padrão dos mobs (que usam `controller.render.default` e funcionam) — e os 3
+   attachables apontando pra ele.
+   Plano B se AINDA falhar: print do Content Log GUI (Configurações → Criador).
+
+### Pixels piscando (z-fighting) — causa raiz encontrada
+- Não era só interseção de cubos: era **face coplanar** (cubo decorativo "colado" exatamente
+  na face do corpo — ex.: peitoral de metal com fundo em z=-7 e face frontal do peito
+  também em z=-7; cinto entre pelve e peito; bases dos espinhos; stack de pernas do lobo;
+  orelhas do goblin). Faces no mesmo plano brigam no depth buffer = pisca.
+- **Fix tripla camada no `tools/build_assets.py`**:
+  1. `resolve_intersections` agora também trata pares de cubos DENTRO do mesmo osso
+     (só comparava ossos diferentes — os pares que restavam eram todos intra-osso);
+  2. `_fix_cube` embute 0.1px (`EMBED`) em vez de encostar exato (embutido = oculto = sem briga);
+  3. Novo `_coplanar_push`: detecta todo contato coplanar e embute a face do cubo MENOR
+     0.05px dentro do maior (ou encolhe 0.05 se for mesmo lado). Memo por par (não por cubo)
+     evita oscilação de 3 ciclos (ex.: tuft do lobo entre peito e pescoço). Contatos com
+     tira perpendicular < 0.3px são ignorados (invisíveis in-game).
+- Validador final: **0 interseções (>0.25) e 0 coplanares visíveis (>0.3px) nos 4 mobs**;
+  0 overlap real de UV (os "shared" são texturas espelhadas intencionais).
+- Espinhos dorsais do orc espaçados no spec (z -4 / -0.5 / 3.5) pra não encolherem e
+  não estragar o layout de UV compartilhado.
+
+### Animações REESCRITAS como keyframed (Molang contínuo causava lento/travado/errático)
+- Substituídas expressões Molang por keyframes numéricos com `animation_length`:
+  goblin.walk T=0.35s · orc.walk T=0.9s · orc.idle T=3.0s · slime.idle T=1.0s ·
+  slime.hop T=0.5s · dire_wolf.walk T=0.45s · dire_wolf.idle T=2.5s.
+- Timings casados com a velocidade de cada mob (orc 0.22, lobo 0.3, goblin ~0.3).
+- **Bug do "braço se masturbando"**: z-roll dos braços do orc estava INVERTIDO —
+  convenção descoberta: braço do lado -x (armR): z-roll POSITIVO = gira PRA FORA.
+  Walk: +6/-6; idle: ±8. Pernas do orc agora mexem de verdade (±25° alternado + joelho).
+- **Slime**: hop estilo vanilla (squash & stretch + bounce y 0→2.5→4→1.5→0 em 0.5s)
+  pra casar com a velocidade que ele anda (jump_strength 1.0).
+- Lobo: trote de 4 patas rápido + cauda abanando (x=-28 base, wag z ±12).
+
+### Fixes pontuais (goblin e slime APROVADOS — só defeitos)
+- [x] Goblin: orelhas coladas no crânio (x -8→-8..-4 e 4..8, antes flutuavam separadas);
+  olhos espelhados certinho (glow no canto EXTERNO dos dois); costas texturizadas
+  (espinha dorsal marcada + cabelo punk na nuca + tanga atrás).
+- [x] Lobo: +10 cubos de detalhe (2 sobrancelhas, 2 bochechas, juba do peito, barriga
+  peluda, 2 tufos de quadril, 2 tufos de cotovelo) = **52 cubos**; olhos espelhados
+  como o goblin (pixel dentro de pixel era o glow torto — corrigido).
+- [x] Colisão do orc → altura 4.2 (modelo 71px com chifres).
+- [x] Versões bumpadas para [0, 5, 0] nos 2 manifests.
+
 ## Versões
 - v0.1.0 — pack inicial
 - v0.1.1 — fix raridade/formato dos itens + attachable com binding
@@ -127,13 +182,17 @@ Usuário mandou 3 prints (apagados após análise pra não pesar no repo):
 - v0.3.0 — **fix dependência cíclica** + redesign total dos 4 mobs + ícones + animações
 - v0.4.0 — Orc (56 cubos) e Lobo (42 cubos) refeitos; goblin walk mais visível;
   ícone dos itens em formato objeto (canônico); validação de UV automática
+- v0.5.0 — **CAUSAS RAIZ DAS ARMAS**: item_texture.json movido p/ textures/ + render
+  controller customizado `controller.render.rpg_item` nos attachables; animações
+  keyframed casadas com velocidade; anti-z-fighting (interseções intra-osso + embed
+  anti-coplanar + _coplanar_push); goblin (orelhas/olhos/costas) e lobo (52 cubos) polidos
 
 ## TODO / próximas ideias
 - [ ] Boss **Rei Goblin** (do tamanho do ogro da referência, com clava) — precisa de eventos/component groups
 - [ ] Mobs segurando armas (attachable por mob + equipamento no BP)
 - [ ] Variante de lobo mais clara (segunda textura + componente variant)
 - [ ] Sons próprios
-- [ ] Confirmar em jogo: armas visíveis na mão + ícones (v0.4.0; se falhar, Content Log GUI)
+- [ ] Confirmar em jogo: armas visíveis na mão + ícones (v0.5.0 corrigiu as 2 causas raiz; se falhar, Content Log GUI)
 - [ ] Confirmar em jogo: orc/lobo novos (v0.4.0)
 - [ ] Cajado mágico (bola de fogo) via script
 
