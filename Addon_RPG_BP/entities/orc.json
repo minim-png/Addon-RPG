@@ -15,14 +15,14 @@
         ]
       },
       "minecraft:health": {
-        "value": 40,
-        "max": 40
+        "value": 80,
+        "max": 80
       },
       "minecraft:attack": {
-        "damage": 7
+        "damage": 12
       },
       "minecraft:movement": {
-        "value": 0.25
+        "value": 0.22
       },
       "minecraft:navigation.walk": {
         "can_walk": true,
@@ -32,14 +32,14 @@
       "minecraft:movement.basic": {},
       "minecraft:jump.static": {},
       "minecraft:collision_box": {
-        "width": 0.9,
-        "height": 1.8
+        "width": 2.2,
+        "height": 4.2
       },
       "minecraft:scale": {
-        "value": 1.05
+        "value": 1.0
       },
       "minecraft:knockback_resistance": {
-        "value": 0.6
+        "value": 0.9
       },
       "minecraft:physics": {},
       "minecraft:pushable": {
@@ -98,7 +98,8 @@
         "priority": 3,
         "track_target": true,
         "speed_multiplier": 1.15,
-        "cooldown_time": 1.5
+        "cooldown_time": 1.5,
+        "reach_multiplier": 2.2
       },
       "minecraft:behavior.random_stroll": {
         "priority": 6,

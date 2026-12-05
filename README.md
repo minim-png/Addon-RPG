@@ -5,23 +5,32 @@ próprios, texturas pixel art geradas pixel a pixel e armas com **modelagem 3D n
 
 ## Instalação
 
-1. Baixe o arquivo **`Addon-RPG.mcaddon`** (ou clone o repositório e compacte as pastas).
-2. Abra o arquivo — o Minecraft importa os dois packs automaticamente.
-3. Ao criar/editar o mundo, ative:
+1. Baixe o arquivo **`Addon-RPG.mcaddon`** [neste link direto](https://github.com/minim-png/Addon-RPG/raw/refs/heads/vibe/addon-rpg-starter-260beb/Addon-RPG.mcaddon) (ou na raiz do repositório).
+2. **Remova as versões antigas** do addon (Configurações → Recursos/Armazenamento) antes de importar.
+3. Abra o arquivo — o Minecraft importa os dois packs automaticamente.
+4. Ao criar/editar o mundo, ative:
    - **Addon RPG [Comportamento]** em *Pacotes de Comportamento*
    - **Addon RPG [Recursos]** em *Pacotes de Recursos*
-4. Se algo não carregar, ative **Experimentos** nas configurações do mundo.
+5. Se algo não carregar, ative **Experimentos** nas configurações do mundo.
 
-## Conteúdo (v0.1.0)
+## Conteúdo (v0.3.0)
 
-### Mobs
+### Mobs (modelos 100% próprios, nada de modelo vanilla)
 
-| Mob | Vida | Dano | Onde aparece | Drops |
-|---|---|---|---|---|
-| **Goblin** | 16 | 3 | Superfície, à noite | Esmeralda, pepita de ferro, 10% Adaga |
-| **Orc** | 40 | 7 | Superfície, à noite | Ferro, ouro, ~8% Machado |
-| **Slime da Floresta** | 12 | 2 | Subterrâneo (Y ≤ 40) | Bola de slime |
-| **Lobo Terrível** | 24 | 6 | Superfície, à noite | Ossos, couro |
+| Mob | Altura | Vida | Dano | Onde aparece | Drops |
+|---|---|---|---|---|---|
+| **Goblin** | 1,3 blocos | 16 | 3 | Superfície, à noite | Esmeralda, pepita de ferro, 10% Adaga |
+| **Orc Colosso** | **4,2 blocos** | 80 | 12 | Superfície, à noite | Ferro, ouro, ~8% Machado |
+| **Slime da Floresta** | 0,9 blocos (redondo, pula) | 16 | 3 | Subterrâneo (Y ≤ 40) | Bola de slime |
+| **Lobo Terrível** | 1,9 blocos | 30 | 8 | Superfície, à noite | Ossos, couro |
+
+- **Orc Colosso**: bruto gigante com ombreiras de metal com espinhos, chifres, presas,
+  cinto de ouro, saia vermelha, olhos vermelhos brilhantes e punhos que quase arrastam no chão.
+- **Goblin**: esguio e corcunda, com orelhas enormes, nariz pontudo, olhos amarelos
+  brilhantes e sorriso serrilhado.
+- **Slime da Floresta**: bolinha de gelatina redonda que pula e amassa/estica ao andar.
+- **Lobo Terrível**: fera maior que o lobo comum, com espinhos nas costas e ombros,
+  presas brancas e olhos vermelhos.
 
 Todos geram naturalmente no Overworld (e têm ovo de spawn no criativo).
 

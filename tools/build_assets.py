@@ -190,86 +190,82 @@ def build_goblin():
     r = random.Random(11)
     img, px = new_tex(64, 64)
 
-    head = box_faces(6, 7, 7, 0, 0)
-    body = box_faces(6, 7, 4, 32, 0)
-    armR = box_faces(3, 7, 3, 32, 16)
-    armL = box_faces(3, 7, 3, 48, 16)
-    legR = box_faces(2, 4, 2, 0, 24)
-    legL = box_faces(2, 4, 2, 8, 24)
-    earR = box_faces(2, 2, 1, 0, 32)
-    earL = box_faces(2, 2, 1, 4, 32)
-    nose = box_faces(2, 1, 1, 8, 32)
+    head = box_faces(8, 8, 8, 0, 0)
+    earR = box_faces(4, 5, 2, 0, 16)
+    earL = box_faces(4, 5, 2, 12, 16)
+    nose = box_faces(2, 2, 3, 24, 16)
+    body = box_faces(6, 8, 4, 0, 26)
+    armR = box_faces(2, 9, 2, 20, 26)
+    armL = box_faces(2, 9, 2, 28, 26)
+    legR = box_faces(2, 6, 2, 36, 26)
+    legL = box_faces(2, 6, 2, 44, 26)
 
     paint_box(px, head, SKIN_G, r)
+    paint_box(px, earR, SKIN_G, r)
+    paint_box(px, earL, SKIN_G, r)
+    paint_box(px, nose, shade(SKIN_G, 0.82), r, noise=6)
     paint_box(px, body, SKIN_G, r)
     paint_box(px, armR, SKIN_G, r)
     paint_box(px, armL, SKIN_G, r)
-    paint_box(px, legR, shade(CLOTH, 0.85), r)
-    paint_box(px, legL, shade(CLOTH, 0.85), r)
-    paint_box(px, earR, SKIN_G_DK, r)
-    paint_box(px, earL, SKIN_G_DK, r)
-    paint_box(px, nose, shade(SKIN_G, 0.72), r, noise=6)
+    paint_box(px, legR, shade(SKIN_G_DK, 1.1), r)
+    paint_box(px, legL, shade(SKIN_G_DK, 1.1), r)
 
-    # manchas de musgo (cabeca e corpo)
-    for rect in (head["top"], head["right"], head["left"], body["top"]):
-        x, y, w, h = rect
-        for _ in range(max(2, w * h // 8)):
-            i, j = r.randrange(w), r.randrange(h)
-            dot(px, x + i, y + j, MOSS if r.random() < 0.6 else SKIN_G_LT)
-
-    # rosto (front da cabeca em 7,7 - 6x7)
-    fx, fy = 7, 7
-    for x in (1, 4):  # sobrancelhas grossas
-        fill(px, (fx + x - 1, fy + 1, 2, 1), shade(SKIN_G_DK, 0.7))
-    # olhos amarelos brilhantes com pupila
-    for ex in (1, 4):
-        dot(px, fx + ex, fy + 2, EYE_Y)
-        dot(px, fx + ex, fy + 3, (20, 20, 20))
-    dot(px, fx + 1, fy + 2, EYE_Y_GLOW)
-    dot(px, fx + 4, fy + 2, EYE_Y_GLOW)
-    # boca larga com dentes irregulares
-    fill(px, (fx + 1, fy + 5, 4, 1), (30, 40, 22))
-    fill(px, (fx + 1, fy + 6, 4, 1), (22, 30, 16))
-    for x in (1, 3, 4):
-        dot(px, fx + x, fy + 5, TUSK)
-    for x in (2, 4):
+    # rosto: sobrancelhas bravas, olhos amarelos enormes, sorriso serrilhado
+    fx, fy = 8, 8
+    fill(px, (fx + 1, fy + 2, 2, 1), shade(SKIN_G_DK, 0.55))
+    fill(px, (fx + 5, fy + 2, 2, 1), shade(SKIN_G_DK, 0.55))
+    for ex in (2, 5):
+        fill(px, (fx + ex, fy + 3, 2, 2), EYE_Y)
+        dot(px, fx + ex, fy + 3, EYE_Y_GLOW)
+        dot(px, fx + ex + 1, fy + 4, (24, 26, 16))
+    fill(px, (fx + 3, fy + 5, 2, 1), shade(SKIN_G, 0.7))
+    fill(px, (fx + 1, fy + 6, 6, 2), (26, 34, 18))
+    for x in (1, 3, 4, 6):
         dot(px, fx + x, fy + 6, TUSK)
+    for x in (2, 4, 5):
+        dot(px, fx + x, fy + 7, TUSK)
 
-    # tanga marrom no corpo + cicatriz
-    fill(px, (36, 9, 6, 2), shade(CLOTH, 0.8))
-    fill(px, (36, 8, 6, 1), shade(CLOTH, 0.6))
-    dot(px, 38, 5, shade(SKIN_G_LT, 0.9))
-    dot(px, 39, 6, shade(SKIN_G_LT, 0.8))
-    # bracos: munheca clara + garra branca
+    # orelhas: interior claro e ponta escura
+    for ear in (earR, earL):
+        ex_, ey_, ew_, eh_ = ear["front"]
+        fill(px, (ex_ + 1, ey_ + 1, ew_ - 2, eh_ - 2), shade(SKIN_G_LT, 0.9))
+        fill(px, (ex_, ey_, ew_, 1), shade(SKIN_G_DK, 0.8))
+
+    # corpo: costelas marcadas e tanga esfarrapada
+    bx, by, bw, bh = body["front"]
+    fill(px, (bx, by + bh - 3, bw, 3), CLOTH)
+    fill(px, (bx, by + bh - 3, bw, 1), shade(CLOTH, 0.7))
+    for i in (0, 3):
+        dot(px, bx + i, by + bh - 1, shade(CLOTH, 0.55))
+    for j in (2, 4):
+        fill(px, (bx + 2, by + j, 2, 1), shade(SKIN_G, 0.85))
+
+    # bracos magros: antebraco claro, garra
     for arm in (armR, armL):
-        ax, ay, aw, ah = arm["right"]
-        fill(px, (ax, ay + ah - 2, 3, 2), shade(SKIN_G, 1.08))
-        axf, ayf, awf, ahf = arm["front"]
-        dot(px, axf + 1, ayf + ahf - 1, TUSK)
-    # pes escuros
-    for leg in (legR, legL):
-        lx, ly, lw, lh = leg["right"]
-        fill(px, (lx, ly + lh - 1, 2, 1), shade(CLOTH, 0.5))
+        ax, ay, aw, ah = arm["front"]
+        fill(px, (ax, ay + 5, aw, 2), shade(SKIN_G_LT, 0.95))
+        dot(px, ax, ay + ah - 1, TUSK)
+        dot(px, ax + aw - 1, ay + ah - 1, TUSK)
 
     save(img, "textures", "entity", "goblin.png")
 
     spec = [
-        ("body", [0, 11, 0], None, [((-3, 4, -2), (6, 7, 4), (32, 0))]),
+        ("body", [0, 6, 0], None, [((-3, 6, -2), (6, 8, 4), (0, 26))]),
         (
             "head",
-            [0, 11, 0],
+            [0, 14, -2],
             "body",
             [
-                ((-3, 11, -3), (6, 7, 7), (0, 0)),
-                ((-5, 12, -1), (2, 2, 1), (0, 32)),
-                ((3, 12, -1), (2, 2, 1), (4, 32)),
-                ((-1, 13, -4), (2, 1, 1), (8, 32)),
+                ((-4, 14, -6), (8, 8, 8), (0, 0)),
+                ((-10, 16, -4), (4, 5, 2), (0, 16)),
+                ((6, 16, -4), (4, 5, 2), (12, 16)),
+                ((-1, 16, -9), (2, 2, 3), (24, 16)),
             ],
         ),
-        ("armR", [-5, 10, 0], "body", [((-6, 3, -1.5), (3, 7, 3), (32, 16))]),
-        ("armL", [5, 10, 0], "body", [((3, 3, -1.5), (3, 7, 3), (48, 16))]),
-        ("legR", [-1, 4, 0], "body", [((-2, 0, -1), (2, 4, 2), (0, 24))]),
-        ("legL", [1, 4, 0], "body", [((0, 0, -1), (2, 4, 2), (8, 24))]),
+        ("armR", [-4, 13, 0], "body", [((-5, 4, -1), (2, 9, 2), (20, 26))]),
+        ("armL", [4, 13, 0], "body", [((3, 4, -1), (2, 9, 2), (28, 26))]),
+        ("legR", [-2, 6, 0], "body", [((-3, 0, -1), (2, 6, 2), (36, 26))]),
+        ("legL", [2, 6, 0], "body", [((1, 0, -1), (2, 6, 2), (44, 26))]),
     ]
     emit_geo(
         os.path.join(RP, "models", "entity", "goblin.geo.json"),
@@ -277,209 +273,273 @@ def build_goblin():
         64,
         64,
         bones_of(spec),
+        bounds=(3, 2, 0.9),
     )
 
 
 # ---------------------------------------------------------------- ORC
 def build_orc():
     r = random.Random(22)
-    img, px = new_tex(64, 64)
+    img, px = new_tex(128, 128)
 
-    head = box_faces(8, 8, 8, 0, 0)
-    body = box_faces(10, 10, 6, 0, 16)
-    armR = box_faces(5, 11, 5, 0, 32)
-    armL = box_faces(5, 11, 5, 20, 32)
-    legR = box_faces(4, 8, 4, 40, 32)
-    legL = box_faces(4, 8, 4, 40, 44)
-    jaw = box_faces(6, 3, 2, 0, 48)
-    tuskR = box_faces(1, 3, 1, 16, 48)
-    tuskL = box_faces(1, 3, 1, 20, 48)
-    pad = box_faces(5, 3, 5, 0, 53)
-    spike = box_faces(1, 2, 1, 20, 53)
+    body = box_faces(26, 26, 18, 0, 0)
+    head = box_faces(14, 13, 14, 0, 44)
+    armR = box_faces(8, 30, 8, 60, 44)
+    armL = box_faces(8, 30, 8, 94, 44)
+    legR = box_faces(8, 24, 8, 0, 72)
+    legL = box_faces(8, 24, 8, 32, 72)
+    padR = box_faces(9, 5, 9, 64, 86)
+    padL = box_faces(9, 5, 9, 64, 100)
+    jaw = box_faces(10, 4, 4, 0, 106)
+    tuskR = box_faces(2, 5, 2, 28, 106)
+    tuskL = box_faces(2, 5, 2, 36, 106)
+    hornR = box_faces(2, 5, 2, 44, 106)
+    hornL = box_faces(2, 5, 2, 52, 106)
+    spike = box_faces(2, 4, 2, 60, 106)
 
-    paint_box(px, head, SKIN_G, r)
     paint_box(px, body, SKIN_G, r)
+    paint_box(px, head, SKIN_G, r)
     paint_box(px, armR, SKIN_G, r)
     paint_box(px, armL, SKIN_G, r)
-    paint_box(px, legR, shade(SKIN_G_DK, 1.05), r)
-    paint_box(px, legL, shade(SKIN_G_DK, 1.05), r)
-    paint_box(px, jaw, shade(SKIN_G, 0.92), r)
+    paint_box(px, legR, shade(SKIN_G_DK, 1.1), r)
+    paint_box(px, legL, shade(SKIN_G_DK, 1.1), r)
+    paint_box(px, jaw, shade(SKIN_G, 0.9), r)
     paint_box(px, tuskR, TUSK, r, noise=6)
     paint_box(px, tuskL, TUSK, r, noise=6)
-    paint_box(px, pad, METAL, r, noise=8)
+    paint_box(px, hornR, shade(TUSK, 0.82), r, noise=6)
+    paint_box(px, hornL, shade(TUSK, 0.82), r, noise=6)
+    paint_box(px, padR, METAL, r, noise=8)
+    paint_box(px, padL, METAL, r, noise=8)
     paint_box(px, spike, SPIKE, r, noise=6)
 
-    fx, fy = 8, 8  # front da cabeca (8x8)
-    fill(px, (fx + 1, fy + 2, 2, 1), shade(SKIN_G_DK, 0.6))
-    fill(px, (fx + 5, fy + 2, 2, 1), shade(SKIN_G_DK, 0.6))
-    for ex in (2, 5):
-        dot(px, fx + ex, fy + 3, EYE_R)
-        dot(px, fx + ex, fy + 4, (60, 12, 8))
-    dot(px, fx + 2, fy + 3, EYE_R_GLOW)
-    dot(px, fx + 5, fy + 3, EYE_R_GLOW)
-    fill(px, (fx + 3, fy + 4, 2, 1), shade(SKIN_G, 0.7))
-    fill(px, (fx + 2, fy + 6, 4, 2), (40, 28, 18))
-    dot(px, fx + 6, fy + 0, BLOOD)
-    dot(px, fx + 6, fy + 1, BLOOD)
+    # rosto: olhos vermelhos fundos, cicatriz, nariz chato
+    fx, fy = 14, 58
+    fill(px, (fx + 2, fy + 1, 3, 1), shade(SKIN_G_DK, 0.5))
+    fill(px, (fx + 9, fy + 1, 3, 1), shade(SKIN_G_DK, 0.5))
+    for ex in (3, 9):
+        fill(px, (fx + ex, fy + 2, 2, 2), EYE_R)
+        dot(px, fx + ex, fy + 2, EYE_R_GLOW)
+        dot(px, fx + ex + 1, fy + 3, (70, 12, 8))
+    fill(px, (fx + 6, fy + 4, 2, 2), shade(SKIN_G, 0.72))
+    fill(px, (fx + 5, fy + 7, 4, 1), shade(SKIN_G_DK, 0.7))
+    dot(px, fx + 12, fy + 0, BLOOD)
+    dot(px, fx + 12, fy + 1, BLOOD)
+    dot(px, fx + 12, fy + 2, BLOOD)
+    fill(px, (fx, fy + 5, 1, 3), shade(SKIN_G_DK, 0.75))
 
-    jx, jy = 2, 50  # front da mandibula (6x3) em (2,50)
-    fill(px, (jx, jy, 6, 1), (40, 28, 18))
-    for x in (0, 2, 4):
+    # mandibula: boca cheia de dentes
+    jx, jy = 4, 110
+    fill(px, (jx, jy, 10, 2), (40, 28, 18))
+    for x in range(0, 10, 2):
+        dot(px, jx + x, jy, TUSK)
+    for x in range(1, 10, 2):
         dot(px, jx + x, jy + 1, TUSK)
 
-    bx, by = 4, 22  # front do corpo (10x10) em (4,22)
-    fill(px, (bx, by, 10, 6), SKIN_G)
-    fill(px, (bx + 1, by + 2, 1, 3), shade(SKIN_G, 0.8))
-    fill(px, (bx + 5, by + 2, 1, 3), shade(SKIN_G, 0.8))
-    fill(px, (bx, by + 6, 10, 4), RED_CLOTH)
-    fill(px, (bx, by + 6, 10, 1), RED_CLOTH_DK)
-    fill(px, (bx, by + 9, 10, 1), RED_CLOTH_DK)
-    dot(px, bx + 4, by + 7, shade(RED_CLOTH, 1.4))
-    dot(px, bx + 5, by + 7, shade(RED_CLOTH, 1.4))
+    # corpo: pectorais, barriga clara, cinto de ouro e saia vermelha
+    bx, by, bw, bh = body["front"]
+    fill(px, (bx + 1, by + 3, 10, 1), shade(SKIN_G, 0.78))
+    fill(px, (bx + 15, by + 3, 10, 1), shade(SKIN_G, 0.78))
+    fill(px, (bx + 12, by + 2, 2, 8), shade(SKIN_G, 1.06))
+    fill(px, (bx + 3, by + 12, 20, 8), shade(SKIN_G, 1.08))
+    fill(px, (bx, by + 20, 26, 2), GOLD)
+    dot(px, bx + 12, by + 20, shade(GOLD, 1.25))
+    dot(px, bx + 13, by + 20, shade(GOLD, 1.25))
+    fill(px, (bx, by + 22, 26, 4), RED_CLOTH)
+    fill(px, (bx, by + 22, 26, 1), RED_CLOTH_DK)
+    for i in range(0, 26, 4):
+        dot(px, bx + i, by + 25, RED_CLOTH_DK)
+    fill(px, body["top"], SKIN_G_DK)
+    for _ in range(6):
+        i, j = r.randrange(26), r.randrange(18)
+        dot(px, body["top"][0] + i, body["top"][1] + j, MOSS)
 
+    # ombreiras: borda clara e rebites
+    for pad in (padR, padL):
+        ppx, ppy, pw, ph = pad["top"]
+        fill(px, (ppx, ppy, pw, ph), METAL_LT)
+        for i in (1, pw - 2):
+            for j in (1, ph - 2):
+                dot(px, ppx + i, ppy + j, METAL_HI)
+        ffx, ffy, fw2, fh2 = pad["front"]
+        fill(px, (ffx, ffy + fh2 - 1, fw2, 1), METAL_DK)
+
+    # bracos: punho com nos dos dedos, pulseira de metal, sangue
     for arm in (armR, armL):
-        ax, ay, aw, ah = arm["top"]
-        fill(px, (ax, ay, aw, ah), METAL)
-        fill(px, (ax, ay, aw, 1), METAL_LT)
-        axf, ayf, awf, ahf = arm["right"]
-        fill(px, (axf, ayf + ahf - 2, awf, 2), METAL_DK)
-        axf2, ayf2, awf2, ahf2 = arm["front"]
-        for i in range(awf2):
-            dot(px, axf2 + i, ayf2 + ahf2 - 1, TUSK if i % 2 == 0 else METAL_DK)
+        ax, ay, aw, ah = arm["front"]
+        fill(px, (ax, ay + ah - 4, aw, 4), shade(SKIN_G, 0.95))
+        for i in range(0, aw, 2):
+            dot(px, ax + i, ay + ah - 1, TUSK)
+        fill(px, (ax, ay + 8, aw, 2), METAL_DK)
+        fill(px, (ax, ay + 9, aw, 1), METAL)
+        dot(px, ax + 2, ay + 5, BLOOD)
+        dot(px, ax + 5, ay + 12, BLOOD)
 
-    pax, pay = 2, 55  # front do pad (5x3) em (2,55)
-    fill(px, (pax, pay, 5, 1), METAL_LT)
-    dot(px, pax + 1, pay + 1, SPIKE)
+    # pernas: pe sujo com unhas
     for leg in (legR, legL):
-        lx, ly, lw, lh = leg["right"]
-        fill(px, (lx, ly, lw, 2), RED_CLOTH)
-        lx2, ly2, lw2, lh2 = leg["front"]
-        for i in (0, 2):
-            dot(px, lx2 + i, ly2 + lh2 - 1, TUSK)
+        lx, ly, lw, lh = leg["front"]
+        fill(px, (lx, ly + lh - 2, lw, 2), shade(SKIN_G_DK, 0.9))
+        for i in (0, lw - 1):
+            dot(px, lx + i, ly + lh - 1, TUSK)
 
     save(img, "textures", "entity", "orc.png")
 
     spec = [
-        ("body", [0, 18, 0], None, [((-5, 8, -3), (10, 10, 6), (0, 16))]),
+        ("body", [0, 24, 0], None, [((-13, 24, -9), (26, 26, 18), (0, 0))]),
         (
             "head",
-            [0, 18, 0],
+            [0, 52, -3],
             "body",
             [
-                ((-4, 18, -6), (8, 8, 8), (0, 0)),
-                ((-3, 18, -8), (6, 3, 2), (0, 48)),
-                ((-3, 19, -9), (1, 3, 1), (16, 48)),
-                ((2, 19, -9), (1, 3, 1), (20, 48)),
+                ((-7, 50, -17), (14, 13, 14), (0, 44)),
+                ((-5, 50, -21), (10, 4, 4), (0, 106)),
+                ((-5, 52, -22), (2, 5, 2), (28, 106)),
+                ((3, 52, -22), (2, 5, 2), (36, 106)),
+                ((-6, 63, -14), (2, 5, 2), (44, 106)),
+                ((4, 63, -14), (2, 5, 2), (52, 106)),
             ],
         ),
         (
             "armR",
-            [-7.5, 17, 0],
+            [-18, 46, 0],
             "body",
             [
-                ((-10, 7, -2.5), (5, 11, 5), (0, 32)),
-                ((-10, 17, -2.5), (5, 3, 5), (0, 53)),
-                ((-9, 20, -1.5), (1, 2, 1), (20, 53)),
-                ((-6, 20, -1.5), (1, 2, 1), (20, 53)),
+                ((-22, 16, -4), (8, 30, 8), (60, 44)),
+                ((-22, 50, -4), (9, 5, 9), (64, 86)),
+                ((-20, 55, -2), (2, 4, 2), (60, 106)),
             ],
         ),
         (
             "armL",
-            [7.5, 17, 0],
+            [18, 46, 0],
             "body",
             [
-                ((5, 7, -2.5), (5, 11, 5), (20, 32)),
-                ((5, 17, -2.5), (5, 3, 5), (0, 53)),
-                ((7, 20, -1.5), (1, 2, 1), (20, 53)),
-                ((8, 20, -1.5), (1, 2, 1), (20, 53)),
+                ((14, 16, -4), (8, 30, 8), (94, 44)),
+                ((13, 50, -4), (9, 5, 9), (64, 100)),
+                ((18, 55, -2), (2, 4, 2), (60, 106)),
             ],
         ),
-        ("legR", [-2, 8, 0], "body", [((-4, 0, -2), (4, 8, 4), (40, 32))]),
-        ("legL", [2, 8, 0], "body", [((0, 0, -2), (4, 8, 4), (40, 44))]),
+        ("legR", [-9, 24, 0], "body", [((-13, 0, -4), (8, 24, 8), (0, 72))]),
+        ("legL", [9, 24, 0], "body", [((5, 0, -4), (8, 24, 8), (32, 72))]),
     ]
     emit_geo(
         os.path.join(RP, "models", "entity", "orc.geo.json"),
         "geometry.rpg.orc",
-        64,
-        64,
+        128,
+        128,
         bones_of(spec),
-        bounds=(3, 4, 1.6),
+        bounds=(6, 5.5, 2.8),
     )
 
 
 # ---------------------------------------------------------------- SLIME
 def build_slime():
     gel = hexc("4fc23a")
-    gel_light = hexc("7fe05a")
+    gel_light = hexc("8ce86a")
     core = hexc("2e7d22")
+    dark = hexc("359126")
     r = random.Random(33)
     img, px = new_tex(64, 64)
 
-    body = box_faces(12, 12, 12, 0, 0)
-    for name, (x, y, w, h) in body.items():
-        f = FACE_SHADE[name]
+    top = box_faces(8, 3, 8, 0, 22)
+    body = box_faces(14, 8, 14, 0, 0)
+    bottom = box_faces(8, 3, 8, 0, 33)
+
+    def gel_face(rect, f):
+        x, y, w, h = rect
         for i in range(w):
             for j in range(h):
-                c = gel
-                d = r.randint(-10, 10)
-                c = tuple(max(0, min(255, v + d)) for v in c)
+                d = r.randint(-8, 8)
+                c = tuple(max(0, min(255, v + d)) for v in gel)
                 edge = i == 0 or j == 0 or i == w - 1 or j == h - 1
                 if edge:
-                    c = shade(gel_light if name in ("top",) else gel, f * 1.05)
+                    c = shade(dark, f * 1.02)
                 else:
                     c = shade(c, f)
                 px[x + i, y + j] = c + (255,)
-        cx, cy, cs = x + w // 2 - 3, y + h // 2 - 3, 6
-        for i in range(cs):
-            for j in range(cs):
-                if (i in (0, cs - 1)) and (j in (0, cs - 1)):
-                    continue
-                c = shade(core, f * (1.0 + 0.06 * ((i + j) % 2)))
-                px[cx + i, cy + j] = c + (255,)
-        for _ in range(5):
-            i, j = r.randrange(1, w - 1), r.randrange(1, h - 1)
-            if not (abs(i - w // 2) < 5 and abs(j - h // 2) < 5):
-                px[x + i, y + j] = shade(gel_light, 1.0) + (255,)
 
-    fx, fy = 12, 12
-    for ex in (2, 8):
-        for j in range(3):
-            fill(px, (fx + ex, fy + 4 + j, 2, 1), (16, 40, 14))
-    fill(px, (fx + 5, fy + 8, 2, 1), (16, 40, 14))
+    for name, rect in body.items():
+        gel_face(rect, FACE_SHADE[name])
+    for box in (top, bottom):
+        for name, rect in box.items():
+            gel_face(rect, FACE_SHADE[name] * 0.98)
+
+    # brilho translucido: centro mais claro em todas as faces do nucleo
+    for name in ("front", "back", "left", "right", "top"):
+        x, y, w, h = body[name]
+        for i in range(2, w - 2):
+            for j in range(2, h - 2):
+                if r.random() < 0.35:
+                    px[x + i, y + j] = shade(gel_light, FACE_SHADE[name]) + (255,)
+    # bolhas
+    for _ in range(14):
+        x, y, w, h = body[r.choice(["front", "left", "right", "back"])]
+        i, j = r.randrange(2, w - 3), r.randrange(2, h - 3)
+        px[x + i, y + j] = shade(gel_light, 1.1) + (255,)
+        px[x + i + 1, y + j] = shade(core, 1.05) + (255,)
+
+    # nucleo interno nas laterais
+    for name in ("right", "left", "back"):
+        x, y, w, h = body[name]
+        cx, cy = x + w // 2 - 2, y + h // 2 - 2
+        for i in range(4):
+            for j in range(4):
+                if i in (0, 3) and j in (0, 3):
+                    continue
+                px[cx + i, cy + j] = shade(core, FACE_SHADE[name]) + (255,)
+
+    # carinho: olhos grandes e boquinha
+    fx, fy = 14, 14
+    for ex in (3, 9):
+        fill(px, (fx + ex, fy + 2, 2, 3), (16, 40, 14))
+        dot(px, fx + ex, fy + 2, (235, 255, 235))
+    fill(px, (fx + 6, fy + 5, 2, 1), (16, 40, 14))
 
     save(img, "textures", "entity", "slime.png")
 
-    spec = [("body", [0, 6, 0], None, [((-6, 0, -6), (12, 12, 12), (0, 0))])]
+    spec = [
+        (
+            "body",
+            [0, 0, 0],
+            None,
+            [
+                ((-4, 0, -4), (8, 3, 8), (0, 33)),
+                ((-7, 3, -7), (14, 8, 14), (0, 0)),
+                ((-4, 11, -4), (8, 3, 8), (0, 22)),
+            ],
+        )
+    ]
     emit_geo(
         os.path.join(RP, "models", "entity", "slime.geo.json"),
         "geometry.rpg.slime",
         64,
         64,
         bones_of(spec),
-        bounds=(2, 2, 0.8),
+        bounds=(2, 1.5, 0.8),
     )
 
 
 # ---------------------------------------------------------------- DIRE WOLF
 def build_wolf():
     r = random.Random(44)
-    img, px = new_tex(128, 64)
+    img, px = new_tex(128, 128)
 
-    body = box_faces(12, 10, 24, 0, 0)
-    head = box_faces(10, 10, 10, 80, 0)
-    snout = box_faces(6, 4, 4, 80, 40)
-    earR = box_faces(2, 2, 1, 96, 48)
-    earL = box_faces(2, 2, 1, 102, 48)
-    spike = box_faces(2, 2, 2, 108, 48)
-    legFR = box_faces(4, 12, 4, 0, 40)
-    legFL = box_faces(4, 12, 4, 16, 40)
-    legBR = box_faces(4, 12, 4, 32, 40)
-    legBL = box_faces(4, 12, 4, 48, 40)
-    tail = box_faces(2, 2, 12, 64, 48)
+    body = box_faces(14, 12, 28, 0, 0)
+    chest = box_faces(12, 10, 8, 0, 40)
+    head = box_faces(12, 12, 12, 42, 40)
+    jaw = box_faces(8, 4, 6, 90, 40)
+    earR = box_faces(2, 3, 1, 118, 40)
+    earL = box_faces(2, 3, 1, 118, 44)
+    spike = box_faces(3, 3, 3, 90, 50)
+    legFR = box_faces(5, 14, 5, 0, 58)
+    legFL = box_faces(5, 14, 5, 20, 58)
+    legBR = box_faces(5, 14, 5, 40, 58)
+    legBL = box_faces(5, 14, 5, 60, 58)
+    tail = box_faces(3, 3, 14, 80, 58)
 
     paint_box(px, body, FUR, r)
+    paint_box(px, chest, mix(FUR, FUR_LT, 0.3), r)
     paint_box(px, head, FUR, r)
-    paint_box(px, snout, shade(FUR, 0.95), r)
+    paint_box(px, jaw, mix(FUR, FUR_LT, 0.2), r)
     paint_box(px, earR, FUR_DK, r, noise=8)
     paint_box(px, earL, FUR_DK, r, noise=8)
     paint_box(px, spike, SPIKE, r, noise=6)
@@ -488,83 +548,99 @@ def build_wolf():
     paint_box(px, tail, FUR, r)
 
     # ponta vermelha nos espinhos
-    spx, spy = 110, 50
-    dot(px, spx, spy, EYE_R)
-    dot(px, spx + 1, spy, EYE_R)
+    spx, spy, spw, sph = spike["top"]
+    for i in range(spw):
+        for j in range(sph):
+            if (i + j) % 2 == 0:
+                dot(px, spx + i, spy + j, EYE_R)
 
-    # dorso escuro e barriga clara
+    # dorso escuro, barriga clara, juba no peito
     tx, ty, tw_, td = body["top"]
-    fill(px, (tx + 3, ty, tw_ - 6, td), FUR_DK)
+    fill(px, (tx + 2, ty + 2, tw_ - 4, td - 4), FUR_DK)
     fill(px, body["bottom"], FUR_LT)
-    fill(px, (24, 24, 12, 10), mix(FUR_LT, FUR, 0.35))
-    fill(px, (24, 30, 12, 4), FUR_LT)
+    cx, cy, cw, ch = chest["front"]
+    for j in range(ch):
+        for i in range(cw):
+            if (i + j) % 3 == 0 and 1 <= i < cw - 1:
+                dot(px, cx + i, cy + j, FUR_DK)
+    fill(px, chest["bottom"], FUR_LT)
 
-    fx, fy = 90, 10  # front da cabeca
-    for ex in (2, 7):
-        fill(px, (fx + ex, fy + 4, 1, 2), EYE_R)
+    # rosto: olhos vermelhos, testa escura, cicatrizes
+    fx, fy = 54, 52
+    for ex in (2, 8):
+        fill(px, (fx + ex, fy + 4, 2, 2), EYE_R)
         dot(px, fx + ex, fy + 4, EYE_R_GLOW)
-        dot(px, fx + ex, fy + 5, (90, 10, 8))
-    fill(px, (fx + 2, fy, 6, 2), FUR_DK)
+        dot(px, fx + ex + 1, fy + 5, (90, 10, 8))
+    fill(px, (fx + 1, fy + 1, 10, 2), FUR_DK)
+    fill(px, (fx + 5, fy + 6, 2, 3), mix(FUR, FUR_LT, 0.4))
+    dot(px, fx + 10, fy + 2, BLOOD)
+    dot(px, fx + 11, fy + 3, BLOOD)
     for _ in range(8):
-        i, j = r.randrange(10), r.randrange(10)
-        if not (1 <= i <= 8 and 3 <= j <= 6):
+        i, j = r.randrange(12), r.randrange(12)
+        if not (1 <= i <= 10 and 3 <= j <= 7):
             dot(px, fx + i, fy + j, FUR_DK if r.random() < 0.5 else FUR_LT)
 
-    sx, sy = 84, 44
-    fill(px, (sx + 2, sy, 2, 2), (18, 18, 20))
-    fill(px, (sx, sy + 3, 6, 1), (35, 32, 30))
-    fill(px, (sx, sy + 2, 1, 2), TUSK)
-    fill(px, (sx + 5, sy + 2, 1, 2), TUSK)
+    # mandibula: boca escura e presas
+    jx, jy = 96, 46
+    fill(px, (jx, jy, 8, 2), (18, 18, 20))
+    for i in (0, 3, 7):
+        dot(px, jx + i, jy, TUSK)
+    fill(px, (jx, jy + 2, 1, 2), TUSK)
+    fill(px, (jx + 7, jy + 2, 1, 2), TUSK)
 
+    # patas: garras brancas
     for leg in (legFR, legFL, legBR, legBL):
-        lx, ly, lw, lh = leg["right"]
-        fill(px, (lx, ly + lh - 2, 4, 2), shade(FUR_DK, 0.85))
-        lx2, ly2, lw2, lh2 = leg["front"]
-        for i in (0, 3):
-            dot(px, lx2 + i, ly2 + lh2 - 1, TUSK)
+        lx, ly, lw, lh = leg["front"]
+        fill(px, (lx, ly + lh - 2, lw, 2), shade(FUR_DK, 0.85))
+        for i in (0, 2, 4):
+            if i < lw:
+                dot(px, lx + i, ly + lh - 1, TUSK)
+
+    # cauda com ponta escura
     tx2, ty2, tw2, td2 = tail["top"]
-    fill(px, (tx2, ty2 + td2 - 5, tw2, 5), FUR_DK)
+    fill(px, (tx2, ty2 + td2 - 6, tw2, 6), FUR_DK)
 
     save(img, "textures", "entity", "dire_wolf.png")
 
     spec = [
         (
             "body",
-            [0, 17, 0],
+            [0, 18, 0],
             None,
             [
-                ((-6, 12, -12), (12, 10, 24), (0, 0)),
-                ((-1, 22, -7), (2, 2, 2), (108, 48)),
-                ((-1, 22, -1), (2, 2, 2), (108, 48)),
-                ((-1, 22, 5), (2, 2, 2), (108, 48)),
-                ((-6, 22, -11), (2, 2, 2), (108, 48)),
-                ((4, 22, -11), (2, 2, 2), (108, 48)),
+                ((-7, 14, -14), (14, 12, 28), (0, 0)),
+                ((-6, 16, -20), (12, 10, 8), (0, 40)),
+                ((-1.5, 26, -8), (3, 3, 3), (90, 50)),
+                ((-1.5, 26, -1), (3, 3, 3), (90, 50)),
+                ((-1.5, 26, 6), (3, 3, 3), (90, 50)),
+                ((-6, 24, -13), (3, 3, 3), (90, 50)),
+                ((3, 24, -13), (3, 3, 3), (90, 50)),
             ],
         ),
         (
             "head",
-            [0, 22, -14],
+            [0, 26, -20],
             "body",
             [
-                ((-5, 18, -24), (10, 10, 10), (80, 0)),
-                ((-3, 20, -28), (6, 4, 4), (80, 40)),
-                ((-5, 28, -22), (2, 2, 1), (96, 48)),
-                ((3, 28, -22), (2, 2, 1), (102, 48)),
+                ((-6, 20, -32), (12, 12, 12), (42, 40)),
+                ((-4, 20, -38), (8, 4, 6), (90, 40)),
+                ((-4, 32, -30), (2, 3, 1), (118, 40)),
+                ((2, 32, -30), (2, 3, 1), (118, 44)),
             ],
         ),
-        ("legFR", [-4, 12, -9], "body", [((-6, 0, -11), (4, 12, 4), (0, 40))]),
-        ("legFL", [4, 12, -9], "body", [((2, 0, -11), (4, 12, 4), (16, 40))]),
-        ("legBR", [-4, 12, 9], "body", [((-6, 0, 7), (4, 12, 4), (32, 40))]),
-        ("legBL", [4, 12, 9], "body", [((2, 0, 7), (4, 12, 4), (48, 40))]),
-        ("tail", [0, 19, 12], "body", [((-1, 18, 12), (2, 2, 12), (64, 48))]),
+        ("legFR", [-3.5, 14, -11], "body", [((-6, 0, -13), (5, 14, 5), (0, 58))]),
+        ("legFL", [3.5, 14, -11], "body", [((1, 0, -13), (5, 14, 5), (20, 58))]),
+        ("legBR", [-3.5, 14, 11], "body", [((-6, 0, 8), (5, 14, 5), (40, 58))]),
+        ("legBL", [3.5, 14, 11], "body", [((1, 0, 8), (5, 14, 5), (60, 58))]),
+        ("tail", [0, 24, 14], "body", [((-1.5, 22, 14), (3, 3, 14), (80, 58))]),
     ]
     emit_geo(
         os.path.join(RP, "models", "entity", "dire_wolf.geo.json"),
         "geometry.rpg.dire_wolf",
         128,
-        64,
+        128,
         bones_of(spec),
-        bounds=(4, 4, 1.8),
+        bounds=(5, 3, 2.8),
     )
 
 
@@ -756,67 +832,91 @@ def icon_canvas():
 
 def icon_sword():
     img, px = icon_canvas()
-    for t in range(14):
-        dot(px, 8 + t, 23 - t, METAL)
-        dot(px, 9 + t, 23 - t, METAL)
-        dot(px, 10 + t, 22 - t, METAL_DK)
-    for t in (4, 5, 10, 11):
-        dot(px, 8 + t, 23 - t, BLOOD)
-    dot(px, 21, 10, METAL_HI)
-    dot(px, 22, 9, METAL_HI)
-    dot(px, 23, 8, METAL_HI)
-    for gx, gy in ((6, 21), (7, 22), (7, 23), (10, 25), (11, 26), (10, 24)):
+    # lamina longa diagonal (aço escuro com clarão)
+    for t in range(16):
+        dot(px, 9 + t, 22 - t, METAL)
+        dot(px, 10 + t, 22 - t, METAL)
+        dot(px, 11 + t, 22 - t, METAL_DK)
+        if t > 1:
+            dot(px, 9 + t, 21 - t, METAL_HI)
+    for t in (3, 4, 9, 10, 13):
+        dot(px, 10 + t, 22 - t, BLOOD)
+    dot(px, 12, 20, BLOOD)
+    dot(px, 18, 14, BLOOD)
+    # ponta
+    dot(px, 25, 7, METAL_HI)
+    dot(px, 26, 6, METAL)
+    # guarda transversal
+    for gx, gy in ((5, 20), (6, 19), (7, 18), (6, 21), (7, 20), (8, 19), (9, 18), (8, 21), (9, 20)):
         dot(px, gx, gy, METAL_DK)
-    for t in range(3):
-        dot(px, 7 - t, 24 + t, WOOD)
-        dot(px, 6 - t, 24 + t, WOOD_DK)
+    dot(px, 7, 18, METAL)
+    # cabo com gema no pomo
+    for t in range(4):
+        dot(px, 4 + t, 23 + t, WOOD)
+        dot(px, 5 + t, 23 + t, WOOD_DK)
+    dot(px, 3, 26, GEM)
     dot(px, 4, 27, GEM)
+    dot(px, 3, 27, GEM_LT)
     return outline(img)
 
 
 def icon_axe():
     img, px = icon_canvas()
-    for t in range(15):
-        dot(px, 9 + t, 26 - t, WOOD)
-        dot(px, 10 + t, 26 - t, WOOD_DK)
+    # cabo diagonal
+    for t in range(16):
+        dot(px, 8 + t, 27 - t, WOOD)
+        dot(px, 9 + t, 27 - t, WOOD_DK)
+    # cabeca dupla: duas lulas opostas
     left_head = [
-        (13, 11), (12, 12), (11, 13), (10, 14), (14, 11), (13, 12), (12, 13), (11, 14),
-        (15, 12), (14, 13), (13, 14), (12, 15), (15, 13), (14, 14), (13, 15),
-        (15, 14), (14, 15), (15, 15),
+        (3, 9), (4, 8), (5, 8), (3, 10), (4, 10), (5, 9), (6, 9), (4, 11),
+        (5, 11), (6, 10), (7, 10), (5, 12), (6, 12), (7, 11), (8, 11), (6, 13),
+        (7, 13), (8, 12), (9, 12),
     ]
     right_head = [
-        (20, 5), (21, 5), (22, 5), (19, 6), (20, 6), (21, 6), (22, 6), (23, 6),
-        (19, 7), (20, 7), (21, 7), (22, 7), (23, 7), (18, 8), (19, 8), (20, 8),
-        (21, 8), (22, 8), (23, 8), (18, 9), (19, 9), (20, 9), (21, 9), (22, 9),
-        (19, 10), (20, 10), (21, 10), (20, 11),
+        (17, 3), (18, 3), (19, 3), (16, 4), (17, 4), (18, 4), (19, 4), (20, 4),
+        (16, 5), (17, 5), (18, 5), (19, 5), (20, 5), (21, 5), (16, 6), (17, 6),
+        (18, 6), (19, 6), (20, 6), (21, 6), (17, 7), (18, 7), (19, 7), (20, 7),
+        (18, 8), (19, 8), (20, 8), (19, 9),
     ]
     for x, y in left_head + right_head:
         c = METAL if (x + y) % 3 else METAL_LT
         dot(px, x, y, c)
-    dot(px, 10, 14, METAL_HI)
-    dot(px, 23, 6, METAL_HI)
-    dot(px, 21, 8, BLOOD)
-    dot(px, 13, 13, BLOOD)
+    # bordas de corte claras
+    dot(px, 3, 9, METAL_HI)
+    dot(px, 4, 10, METAL_HI)
+    dot(px, 5, 11, METAL_HI)
+    dot(px, 21, 5, METAL_HI)
+    dot(px, 20, 6, METAL_HI)
+    dot(px, 19, 7, METAL_HI)
+    # sangue
+    dot(px, 19, 5, BLOOD)
+    dot(px, 18, 7, BLOOD)
+    dot(px, 5, 10, BLOOD)
     return outline(img)
 
 
 def icon_dagger():
     img, px = icon_canvas()
-    for t in range(8):
-        dot(px, 12 + t, 19 - t, METAL)
-        dot(px, 13 + t, 19 - t, METAL_DK)
-    dot(px, 13, 18, BLOOD)
-    dot(px, 17, 14, BLOOD)
-    dot(px, 20, 11, METAL_HI)
-    for gx, gy in ((10, 20), (9, 19), (14, 22), (15, 23)):
+    # lamina curta e fina
+    for t in range(10):
+        dot(px, 13 + t, 18 - t, METAL)
+        dot(px, 14 + t, 18 - t, METAL_DK)
+    for t in (2, 6):
+        dot(px, 14 + t, 18 - t, BLOOD)
+    dot(px, 15, 17, BLOOD)
+    dot(px, 19, 13, METAL_HI)
+    dot(px, 22, 10, METAL_HI)
+    dot(px, 23, 9, METAL)
+    # guarda
+    for gx, gy in ((10, 19), (11, 18), (11, 20), (12, 19), (12, 21), (13, 20)):
         dot(px, gx, gy, METAL_DK)
-    for t in range(3):
-        dot(px, 10 - t, 22 + t, hexc("3d2b4f"))
-        dot(px, 9 - t, 22 + t, hexc("2a1d38"))
-    dot(px, 7, 25, METAL_DK)
+    # cabo escuro com gota de veneno
+    for t in range(4):
+        dot(px, 9 + t, 22 + t, hexc("3d2b4f"))
+        dot(px, 10 + t, 22 + t, hexc("2a1d38"))
+    dot(px, 8, 26, POISON)
+    dot(px, 8, 27, hexc("3f8f28"))
     return outline(img)
-
-
 # ---------------------------------------------------------------- ICONES PACK
 def build_pack_icon():
     small = Image.new("RGBA", (32, 32), (0, 0, 0, 0))

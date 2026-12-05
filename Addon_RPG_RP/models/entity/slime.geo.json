@@ -7,7 +7,7 @@
         "texture_width": 64,
         "texture_height": 64,
         "visible_bounds_width": 2,
-        "visible_bounds_height": 2,
+        "visible_bounds_height": 1.5,
         "visible_bounds_offset": [
           0,
           0.8,
@@ -19,24 +19,56 @@
           "name": "body",
           "pivot": [
             0,
-            6,
+            0,
             0
           ],
           "cubes": [
             {
               "origin": [
-                -6,
+                -4,
                 0,
-                -6
+                -4
               ],
               "size": [
-                12,
-                12,
-                12
+                8,
+                3,
+                8
+              ],
+              "uv": [
+                0,
+                33
+              ]
+            },
+            {
+              "origin": [
+                -7,
+                3,
+                -7
+              ],
+              "size": [
+                14,
+                8,
+                14
               ],
               "uv": [
                 0,
                 0
+              ]
+            },
+            {
+              "origin": [
+                -4,
+                11,
+                -4
+              ],
+              "size": [
+                8,
+                3,
+                8
+              ],
+              "uv": [
+                0,
+                22
               ]
             }
           ]

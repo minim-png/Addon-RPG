@@ -7,8 +7,8 @@
       "textures": { "default": "textures/entity/dire_wolf" },
       "geometry": { "default": "geometry.rpg.dire_wolf" },
       "animations": {
-        "walk": "animation.rpg.wolf.walk",
-        "idle": "animation.rpg.wolf.idle",
+        "walk": "animation.rpg.dire_wolf.walk",
+        "idle": "animation.rpg.dire_wolf.idle",
         "look_at_target": "animation.common.look_at_target"
       },
       "scripts": {

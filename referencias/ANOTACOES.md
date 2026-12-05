@@ -53,11 +53,56 @@
 - [x] Ícones redesenhados no novo estilo
 - [ ] Slime: não está na referência → mantido (melhorias menores só)
 
+## Prints do jogo (12/05) — diagnóstico do bug "nada mudou"
+
+Usuário mandou 3 prints (apagados após análise pra não pesar no repo):
+- Hotbar com slots vazios onde estariam as armas → ícones não carregam
+- Nenhum item na mão (1ª pessoa) → attachable não renderiza
+- Lobo com aparência vanilla → texturas/modelos do RP não aplicam
+
+### CAUSA RAIZ ENCONTRADA: dependência cíclica entre packs
+- BP dependia do RP **e** RP dependia do BP ao mesmo tempo.
+- O Bedrock valida dependências e o ciclo impede a aplicação correta dos packs
+  (sintomas: exatamente o que o usuário viu — nada customizado aparece).
+- **Correção (v0.3.0)**: removida a dependência do RP; só o BP declara o RP
+  (assim ativar o BP ativa o RP junto). Packs agora não dependem de ativação manual.
+
+## Redesign total (v0.3.0) — pedido: "modelos totalmente diferentes dos normais do Mine"
+
+- [x] **Orc Colosso**: ~4,2 blocos de altura (68px), colosso com pernas curtas e largas,
+  torso 26x26x18, cabeça baixa e à frente (corcunda), chifres, presas, mandíbula com dentes,
+  ombreiras de metal com espinhos, cinto de ouro, saia vermelha, braços 8x30x8 com punhos
+  e garras. Hitbox 2.2x4.2, 80 HP, 12 de dano, knockback resistente (0.9), reach 2.2x.
+- [x] **Goblin**: esguio, corcunda, cabeça 8x8x8 com **orelhas enormes de lado** (4x5x2),
+  nariz pontudo 2x2x3, olhos amarelos grandes com brilho, sorriso serrilhado, braços finos
+  2x9x2, tanga esfarrapada. Hitbox 0.6x1.35.
+- [x] **Slime**: **redondo** (3 cubos: base 8x3x8 + núcleo 14x8x14 + topo 8x3x8), olhos e
+  boquinha, gel com centro claro e bordas escuras + bolhas. Animação idle de pulso
+  (amassa/estica) + animação de **pulo** (pula e estica) quando anda. jump_strength 1.0.
+- [x] **Lobo Terrível**: fera 1,9 blocos, corpo 14x12x28 + peito saliente, cabeça 12x12x12
+  com mandíbula 8x4x6 e presas, espinhos 3x3x3 (3 nas costas + 2 nos ombros) com ponta
+  vermelha, garras brancas, cauda erguida que abana. Hitbox 1.2x1.9, 30 HP, 8 de dano.
+- [x] Ícones das armas redesenhados de novo (espada c/ gema, machado duplo, adaga c/ veneno).
+- [x] Animações refeitas: orc pesado (passos largos + balanço de corpo), goblin rápido,
+  lobo com trote de 4 patas + cauda, slime com pulso + pulo; idle novo pro orc e pro lobo.
+- [x] Nomes: Orc → **Orc Colosso** (pt/en).
+
+## Correções de bugs do v0.2.0 encontradas no caminho
+- [x] Client entity do lobo apontava para `animation.rpg.wolf.*` mas o arquivo define
+  `animation.rpg.dire_wolf.*` (e agora `orc.idle` e `slime.hop` registrados).
+
+## Versões
+- v0.1.0 — pack inicial
+- v0.1.1 — fix raridade/formato dos itens + attachable com binding
+- v0.2.0 — redesign baseado na referência (mobs/arma)
+- v0.3.0 — **fix dependência cíclica** + redesign total dos 4 mobs + ícones + animações
+
 ## TODO / próximas ideias
 - [ ] Boss **Rei Goblin** (do tamanho do ogro da referência, com clava) — precisa de eventos/component groups
 - [ ] Mobs segurando armas (attachable por mob + equipamento no BP)
 - [ ] Variante de lobo mais clara (segunda textura + componente variant)
 - [ ] Sons próprios
+- [ ] Confirmar em jogo: armas visíveis na mão + ícones + mobs novos (v0.3.0)
 - [ ] Cajado mágico (bola de fogo) via script
 
 ## Bugs corrigidos (histórico)

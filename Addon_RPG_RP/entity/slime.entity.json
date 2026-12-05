@@ -7,10 +7,14 @@
       "textures": { "default": "textures/entity/slime" },
       "geometry": { "default": "geometry.rpg.slime" },
       "animations": {
-        "idle": "animation.rpg.slime.idle"
+        "idle": "animation.rpg.slime.idle",
+        "hop": "animation.rpg.slime.hop"
       },
       "scripts": {
-        "animate": ["idle"]
+        "animate": [
+          "idle",
+          { "hop": "query.ground_speed > 0.1" }
+        ]
       },
       "render_controllers": ["controller.render.default"],
       "spawn_egg": { "base_color": "#4fc23a", "overlay_color": "#2e7d22" }

@@ -34,10 +34,10 @@
       "minecraft:can_climb": {},
       "minecraft:collision_box": {
         "width": 0.6,
-        "height": 1.1
+        "height": 1.35
       },
       "minecraft:scale": {
-        "value": 0.95
+        "value": 1.0
       },
       "minecraft:physics": {},
       "minecraft:pushable": {

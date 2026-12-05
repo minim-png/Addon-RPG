@@ -8,11 +8,13 @@
       "geometry": { "default": "geometry.rpg.orc" },
       "animations": {
         "walk": "animation.rpg.orc.walk",
+        "idle": "animation.rpg.orc.idle",
         "look_at_target": "animation.common.look_at_target"
       },
       "scripts": {
         "animate": [
           "look_at_target",
+          "idle",
           { "walk": "query.ground_speed > 0.1" }
         ]
       },
