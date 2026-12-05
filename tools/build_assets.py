@@ -113,9 +113,28 @@ def outline(img, color=(24, 26, 32)):
     return out
 
 
-def emit_geo(path, identifier, tw, th, bones, bounds=(3, 3, 1.2)):
+def emit_geo(path, identifier, tw, th, bones, bounds=(3, 3, 1.2), binding=None, fmt="1.12.0"):
+    bone_list = []
+    for b in bones:
+        bone = {
+            "name": b["name"],
+            "pivot": b["pivot"],
+        }
+        if binding:
+            bone["binding"] = binding
+        if b.get("parent"):
+            bone["parent"] = b["parent"]
+        bone["cubes"] = [
+            {
+                "origin": list(c[0]),
+                "size": list(c[1]),
+                "uv": list(c[2]),
+            }
+            for c in b["cubes"]
+        ]
+        bone_list.append(bone)
     data = {
-        "format_version": "1.12.0",
+        "format_version": fmt,
         "minecraft:geometry": [
             {
                 "description": {
@@ -126,22 +145,7 @@ def emit_geo(path, identifier, tw, th, bones, bounds=(3, 3, 1.2)):
                     "visible_bounds_height": bounds[1],
                     "visible_bounds_offset": [0, bounds[2], 0],
                 },
-                "bones": [
-                    {
-                        "name": b["name"],
-                        "pivot": b["pivot"],
-                        **({"parent": b["parent"]} if b.get("parent") else {}),
-                        "cubes": [
-                            {
-                                "origin": list(c[0]),
-                                "size": list(c[1]),
-                                "uv": list(c[2]),
-                            }
-                            for c in b["cubes"]
-                        ],
-                    }
-                    for b in bones
-                ],
+                "bones": bone_list,
             }
         ],
     }
@@ -547,6 +551,8 @@ def build_sword():
         32,
         bones_of(spec),
         bounds=(2, 3, 0.8),
+        binding="query.item_slot_to_bone_name(context.item_slot)",
+        fmt="1.16.0",
     )
 
 
@@ -590,6 +596,8 @@ def build_axe():
         32,
         bones_of(spec),
         bounds=(2, 3, 0.8),
+        binding="query.item_slot_to_bone_name(context.item_slot)",
+        fmt="1.16.0",
     )
 
 
@@ -628,6 +636,8 @@ def build_dagger():
         32,
         bones_of(spec),
         bounds=(2, 2, 0.6),
+        binding="query.item_slot_to_bone_name(context.item_slot)",
+        fmt="1.16.0",
     )
 
 

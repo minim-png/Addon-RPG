@@ -1,29 +1,62 @@
 {
-  "format_version": "1.8.0",
+  "format_version": "1.10.0",
   "animations": {
-    "animation.rpg.sword.first_person": {
+    "animation.rpg.sword.hold_first_person": {
       "loop": true,
-      "bones": { "rpg_sword": { "rotation": [-90, 0, 0] } }
+      "bones": {
+        "rpg_sword": {
+          "rotation": [27, -39, -159],
+          "position": [0, 14.5, 2.4]
+        }
+      }
     },
-    "animation.rpg.sword.third_person": {
+    "animation.rpg.sword.hold_third_person": {
       "loop": true,
-      "bones": { "rpg_sword": { "rotation": [-45, 0, 0] } }
+      "bones": {
+        "rpg_sword": {
+          "rotation": [-20, -32.5, 0],
+          "position": [0, 19, -4],
+          "scale": 0.8
+        }
+      }
     },
-    "animation.rpg.axe.first_person": {
+    "animation.rpg.axe.hold_first_person": {
       "loop": true,
-      "bones": { "rpg_axe": { "rotation": [-90, 0, 0] } }
+      "bones": {
+        "rpg_axe": {
+          "rotation": [27, -39, -159],
+          "position": [0, 14.5, 2.4]
+        }
+      }
     },
-    "animation.rpg.axe.third_person": {
+    "animation.rpg.axe.hold_third_person": {
       "loop": true,
-      "bones": { "rpg_axe": { "rotation": [-45, 0, 0] } }
+      "bones": {
+        "rpg_axe": {
+          "rotation": [-20, -32.5, 0],
+          "position": [0, 19, -4],
+          "scale": 0.8
+        }
+      }
     },
-    "animation.rpg.dagger.first_person": {
+    "animation.rpg.dagger.hold_first_person": {
       "loop": true,
-      "bones": { "rpg_dagger": { "rotation": [-90, 0, 0] } }
+      "bones": {
+        "rpg_dagger": {
+          "rotation": [27, -39, -159],
+          "position": [0, 14.5, 2.4]
+        }
+      }
     },
-    "animation.rpg.dagger.third_person": {
+    "animation.rpg.dagger.hold_third_person": {
       "loop": true,
-      "bones": { "rpg_dagger": { "rotation": [-45, 0, 0] } }
+      "bones": {
+        "rpg_dagger": {
+          "rotation": [-20, -32.5, 0],
+          "position": [0, 19, -4],
+          "scale": 0.7
+        }
+      }
     }
   }
 }

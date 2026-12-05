@@ -13,15 +13,14 @@
       },
       "geometry": { "default": "geometry.rpg.axe" },
       "animations": {
-        "first_person": "animation.rpg.axe.first_person",
-        "third_person": "animation.rpg.axe.third_person"
+        "hold_first_person": "animation.rpg.axe.hold_first_person",
+        "hold_third_person": "animation.rpg.axe.hold_third_person"
       },
       "scripts": {
-        "pre_animation": ["v.first_person = c.is_first_person;"],
-        "animate": {
-          "first_person": "v.first_person",
-          "third_person": "!v.first_person"
-        }
+        "animate": [
+          { "hold_first_person": "context.is_first_person == 1.0" },
+          { "hold_third_person": "context.is_first_person == 0.0" }
+        ]
       },
       "render_controllers": ["controller.render.item_default"]
     }

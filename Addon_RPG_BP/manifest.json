@@ -4,25 +4,51 @@
     "name": "Addon RPG [Comportamento]",
     "description": "RPG medieval classico: goblins, orcs, slimes, lobos terriveis e armas magicas.",
     "uuid": "8a29c25b-4525-4fdc-a067-1dc1b88406d0",
-    "version": [0, 1, 0],
-    "min_engine_version": [1, 21, 0]
+    "version": [
+      0,
+      1,
+      1
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
   },
   "modules": [
     {
       "type": "data",
       "uuid": "99083fde-bd71-4bde-b999-eb6b9b103bb8",
-      "version": [0, 1, 0]
+      "version": [
+        0,
+        1,
+        1
+      ]
     },
     {
       "type": "script",
       "language": "javascript",
       "uuid": "4d743052-9931-44ea-bee9-39c91705cc5f",
       "entry": "scripts/main.js",
-      "version": [0, 1, 0]
+      "version": [
+        0,
+        1,
+        1
+      ]
     }
   ],
   "dependencies": [
-    { "uuid": "c8f2cd70-c2cb-479c-bc37-e9f55b53e83d", "version": [0, 1, 0] },
-    { "module_name": "@minecraft/server", "version": "1.10.0" }
+    {
+      "uuid": "c8f2cd70-c2cb-479c-bc37-e9f55b53e83d",
+      "version": [
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "1.10.0"
+    }
   ]
 }
