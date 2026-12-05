@@ -1,0 +1,13 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": { "identifier": "rpg:rpg_axe_recipe" },
+    "tags": ["crafting_table"],
+    "pattern": ["II", "IS", " S"],
+    "key": {
+      "I": { "item": "minecraft:iron_ingot" },
+      "S": { "item": "minecraft:stick" }
+    },
+    "result": { "item": "rpg:axe", "count": 1 }
+  }
+}

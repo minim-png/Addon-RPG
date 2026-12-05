@@ -1,0 +1,52 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.rpg.goblin.walk": {
+      "loop": true,
+      "bones": {
+        "legR": { "rotation": ["math.sin(q.anim_time * 38.17) * 35", 0, 0] },
+        "legL": { "rotation": ["math.sin(q.anim_time * 38.17 + 180) * 35", 0, 0] },
+        "armR": { "rotation": ["math.sin(q.anim_time * 38.17 + 180) * 30", 0, -4] },
+        "armL": { "rotation": ["math.sin(q.anim_time * 38.17) * 30", 0, 4] }
+      }
+    },
+    "animation.rpg.orc.walk": {
+      "loop": true,
+      "bones": {
+        "legR": { "rotation": ["math.sin(q.anim_time * 30) * 32", 0, 0] },
+        "legL": { "rotation": ["math.sin(q.anim_time * 30 + 180) * 32", 0, 0] },
+        "armR": { "rotation": ["math.sin(q.anim_time * 30 + 180) * 26", 0, -5] },
+        "armL": { "rotation": ["math.sin(q.anim_time * 30) * 26", 0, 5] },
+        "body": { "rotation": ["math.sin(q.anim_time * 30) * 2.5", 0, 0] }
+      }
+    },
+    "animation.rpg.slime.idle": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "scale": [
+            "1.0 + 0.06 * math.sin(q.anim_time * 60)",
+            "1.0 - 0.08 * math.sin(q.anim_time * 60)",
+            "1.0 + 0.06 * math.sin(q.anim_time * 60)"
+          ]
+        }
+      }
+    },
+    "animation.rpg.wolf.walk": {
+      "loop": true,
+      "bones": {
+        "legFR": { "rotation": ["math.sin(q.anim_time * 40) * 40", 0, 0] },
+        "legBL": { "rotation": ["math.sin(q.anim_time * 40) * 40", 0, 0] },
+        "legFL": { "rotation": ["math.sin(q.anim_time * 40 + 180) * 40", 0, 0] },
+        "legBR": { "rotation": ["math.sin(q.anim_time * 40 + 180) * 40", 0, 0] },
+        "head": { "rotation": ["math.sin(q.anim_time * 40) * 2.5", 0, 0] }
+      }
+    },
+    "animation.rpg.wolf.idle": {
+      "loop": true,
+      "bones": {
+        "tail": { "rotation": [0, "math.sin(q.anim_time * 12) * 18", 0] }
+      }
+    }
+  }
+}
